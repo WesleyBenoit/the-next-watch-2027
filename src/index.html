@@ -13,6 +13,7 @@
 <link rel="preload" as="font" href="fonts/display.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="drive.css">
 <script src="app.js" type="module"></script>
 <script src="play.js" type="module"></script>
 </head>
@@ -41,7 +42,7 @@
 </div>
 <div class="hero">
 <div class="copy" aria-live="polite" aria-atomic="true">
-<p class="eyebrow"><svg class="ic star" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 1 2.1 8.9L23 12l-8.9 2.1L12 23l-2.1-8.9L1 12l8.9-2.1Z"/></svg><span id="location">My 2027 vision board</span></p>
+<p class="eyebrow"><svg class="ic star" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 1 2.1 8.9L23 12l-8.9 2.1L12 23l-2.1-8.9L1 12l8.9-2.1Z"/></svg><span id="location">My playable 2027 vision board</span></p>
 <h1><span id="line1">Horizon</span> <em id="line2">2027</em></h1>
 <p id="story">I want to build AI in Washington, lead at sea and be in the pictures my kids keep.</p>
 </div>
@@ -64,7 +65,7 @@
 <h2 id="board-title">Five visions</h2>
 <div class="rule"></div>
 <button id="family-first" aria-pressed="false"><svg class="ic heart" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 4 13C-3 5 7 0 12 6 17 0 27 5 20 13Z"/></svg><span>Put family first</span></button>
-<span id="guide" role="status">Drag cards to change the ending</span>
+<span id="guide" role="status">Drag cards to change the route</span>
 <button id="swap" aria-pressed="false"><svg class="ic swap" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg><span>Arrange</span></button>
 <button id="reset" class="icon" aria-label="Restore original order" title="Restore original order"><svg class="ic reset" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
 </div>
@@ -180,7 +181,7 @@
 <p class="hint">In an early test, replaying from the last card took me straight back to the letter. I changed the film so every replay starts with the priority you chose.</p>
 </section>
 <h3>Playing through my year</h3>
-<p>I used OpenAI to imagine the view from my desk, a ship’s bridge and a lectern. Codex helped me turn those scenes into five challenges. Each one gives me an hour to spend. I can go back and see how one different decision changes my December. The six original instrumental themes were created with OpenAI Sound.</p>
+<p>I built a fictional Washington waterfront with Codex. Drive or walk to the goals in the order you chose, or use Auto-drive to ride along. I used OpenAI to imagine the view from my desk, a ship’s bridge and a lectern. Codex helped me turn those scenes into five challenges. Each one gives me an hour to spend. I can go back and see how one different decision changes my December. The six original instrumental themes were created with OpenAI Sound.</p>
 <p class="hint">These are my aspirations and imagined scenes. This is a personal project, independent of any government agency.</p>
 <a class="external" href="https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Original concept PDF opens in a new tab">Original concept PDF <svg class="ic exit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div></dialog>
@@ -223,6 +224,39 @@
 </div></dialog>
 <dialog id="adventure" aria-labelledby="game-name">
 <div id="horizon">
+<section id="drive-view" hidden tabindex="-1" aria-label="Horizon Drive" aria-describedby="city-help">
+<canvas id="boulevard" aria-hidden="true"></canvas>
+<canvas id="overhead" aria-hidden="true" hidden></canvas>
+<div class="cityshade"></div>
+<div class="dispatch">
+<div id="leg-index">Washington, D.C.</div>
+<h2 id="destination"></h2>
+<div class="miles"><span id="bearing" aria-hidden="true">↑</span><strong id="distance"></strong> <span id="district"></span></div>
+</div>
+<div class="street-tools">
+<button id="pilot">Auto-drive</button><button id="arrive">Skip drive</button>
+</div>
+<div id="street-note" role="status" hidden></div>
+<div id="road-tools" hidden>
+<div class="road-inner">
+<span class="kicker">Horizon Drive &nbsp; / &nbsp; 2027</span>
+<h2>City guide</h2>
+<p id="city-help">Follow the blue arrows into the glowing circle. Hold ↑ to move and tap the side arrows to turn. On a keyboard, use WASD, Shift to boost, Space to drift, E to get out and R to recenter. Drag in 3D to look around.</p>
+<p id="prize">Collect the five golden memories to unlock new car colors.</p>
+<div id="paints" aria-label="Car color"></div>
+<div class="guidebuttons"><button id="to-road" class="primary">Back to city</button><button id="tow">Recenter</button><button id="race">Time trial</button><button id="quick">Story only</button></div>
+</div></div>
+<div class="road-bottom">
+<div class="navgroup"><canvas id="radar" width="384" height="384" aria-label="City map. Cyan marks your goal. Gold marks memories."></canvas>
+<div class="dash"><div class="dash-num"><b id="mph">0</b><span id="unit">MPH</span></div>
+<div id="power"><i></i></div><span id="tokens"></span></div></div>
+<div id="key-tip">WASD to drive &nbsp; · &nbsp; Shift to boost &nbsp; · &nbsp; Space to drift</div>
+<div class="modes"><button id="mode">Get out</button><button id="city-guide">City guide</button></div>
+</div>
+<div class="pedals">
+<div><button data-press="ArrowLeft" aria-label="Turn left">‹</button><button data-press="ArrowRight" aria-label="Turn right">›</button></div>
+<div><button data-press="ShiftLeft" id="nitro">Boost</button><button data-press="ArrowDown" aria-label="Brake or reverse">↓</button><button data-press="ArrowUp" aria-label="Accelerate">↑</button></div></div>
+</section>
 <img id="memory-scene" alt="" hidden>
 <div class="gamehead">
 <h2 id="game-name"><svg class="ic pad" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8q4 0 5 6l1 5q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-5q1-6 5-6Zm-2 5h4M8 9v4m7-1h.1m2.7-2h.1"/></svg> Play my future</h2>
@@ -254,7 +288,7 @@
 <p>With each goal, you earn an hour. Choose how I spend it.</p>
 <p>Make time for my craft, help someone grow and save two hours for family to unlock the full ending.</p>
 <button class="primary" id="resume-game">Resume <svg class="ic play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
-<button id="restart-game">Restart journey</button>
-<button id="leave-game">Exit to board</button></div></div>
+<button id="save-ride">Save checkpoint</button><button id="clear-ride" hidden>Clear save</button><button id="restart-game">Restart journey</button>
+<button id="leave-game">Exit to board</button><p id="saved-note" role="status"></p></div></div>
 </div></dialog>
 </body></html>

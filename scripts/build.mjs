@@ -30,6 +30,9 @@ const assets = [
 ];
 const gameFiles = [
 	"game.css",
+	"drive.css",
+	"drive.js",
+	"three-LICENSE.txt",
 	"play.js",
 	...["dc", "systems", "navy", "phd", "family"].map(
 		(name) => `worlds/${name}.webp`,
@@ -100,10 +103,15 @@ for (const [name, pkg, family, weight] of fonts) {
 }
 for (const file of gameFiles) {
 	if (file.endsWith(".js")) continue;
+	if (file === "three-LICENSE.txt") {
+		copyFileSync("node_modules/three/LICENSE", "dist/three-LICENSE.txt");
+		continue;
+	}
 	copyFileSync(`src/${file}`, `dist/${file}`);
 }
 await build({
-	entryPoints: ["src/game/play.ts"],
+	entryPoints: ["src/game/play.ts", "src/game/drive.ts"],
+	external: ["./drive.js"],
 	target: "es2022",
 	format: "esm",
 	bundle: true,

@@ -7,6 +7,9 @@ test("Packaged board has game, companion and unique anchors", () =>
 	validate(template));
 for (const [from, to] of [
 	["https://drive.google.com", ""],
+	['id="drive-view"', 'id="old-city"'],
+	['href="drive.css"', 'href="missing.css"'],
+	['id="arrive"', 'id="no-skip"'],
 	['id="launch"', 'id="missing"'],
 	["noopener noreferrer", "opener"],
 	["</footer>", "Powered by Vanguard AI Systems</footer>"],

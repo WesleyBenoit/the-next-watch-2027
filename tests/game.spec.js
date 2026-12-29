@@ -52,7 +52,11 @@ function playback(page) {
 		return m.paused ? "suspended" : "running";
 	});
 }
-const play = (page) => page.locator("#launch").click();
+const play = async (page) => {
+	await page.locator("#launch").click();
+	await page.locator("#city-guide").click();
+	await page.locator("#quick").click();
+};
 const solveDC = async (page) => {
 	const b = page.locator("#puzzle .option-row button");
 	for (const i of [1, 0, 1]) await b.nth(i).click();
@@ -122,6 +126,7 @@ test("Play all five goals with real decoded music, rewind an hour and export the
 	await choice(0);
 	await expect(page.locator("#level")).toHaveText("The open notebook");
 	await page.getByRole("button", { name: "Play again" }).click();
+	await page.locator("#arrive").click();
 	await expect(page.locator(".scan")).toBeVisible();
 	await page.locator("#exit-game").click();
 	await expect.poll(() => playback(page)).toBe("closed");
@@ -131,6 +136,7 @@ test("Order, focus, audio controls, pause and unsaved paths", async ({
 }) => {
 	await page.locator("#family-first").click();
 	await page.locator("#launch").press("Enter");
+	await page.locator("#arrive").press("Enter");
 	await expect(page.locator("#level")).toHaveText("Family travel");
 	await expect
 		.poll(() => page.evaluate(() => window.started.length), { timeout: 12000 })
@@ -153,6 +159,7 @@ test("Order, focus, audio controls, pause and unsaved paths", async ({
 	await expect(page.locator(".visited")).toHaveCount(2);
 	await page.locator("#rest").click();
 	await page.locator("#restart-game").click();
+	await page.locator("#arrive").click();
 	await expect(page.locator(".visited")).toHaveCount(1);
 	await page.keyboard.press("Escape");
 	await expect(page.locator("#launch")).toBeFocused();
@@ -225,10 +232,14 @@ test.describe("Touch journey", () => {
 	test("Let the kids lead, then visit Washington", async ({ page }) => {
 		await page.locator("#family-first").tap();
 		await page.locator("#launch").tap();
+		await expect(page.locator("#destination")).toHaveText("Family travel");
+		await page.locator("#arrive").tap();
 		await expect(page.locator("#level")).toHaveText("Family travel");
 		for (const i of [1, 2, 5, 4, 3, 6, 7, 8])
 			await page.locator(".streets button").nth(i).tap();
 		await page.locator("#puzzle .pick").first().tap();
+		await expect(page.locator("#destination")).toHaveText("AI engineer");
+		await page.locator("#arrive").tap();
 		await expect(page.locator("#level")).toHaveText("AI engineer");
 		await page.locator("#exit-game").tap();
 		await expect(page.locator("#adventure")).not.toBeVisible();

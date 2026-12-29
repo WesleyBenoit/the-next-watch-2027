@@ -9,6 +9,8 @@ import {
 	values,
 } from "./journey";
 import { atmosphere } from "./atmosphere";
+import { slot, encode, decode } from "./save";
+import { cityGame } from "./city";
 import { Score } from "./score";
 import { poster } from "./souvenir";
 
@@ -39,7 +41,7 @@ memory.onerror = () => {
 };
 let route: Chapter[] = [],
 	memories: Moment[] = [];
-let phase: "play" | "decision" | "end" | "reel" = "play";
+let phase: "drive" | "play" | "decision" | "end" | "reel" = "play";
 let turns = 0,
 	resumeTarget: HTMLElement | null = null;
 
@@ -57,6 +59,11 @@ const score = new Score((mode) => {
 	music.setAttribute("aria-label", text);
 	music.querySelector("span")?.replaceChildren(text);
 	root.dataset.audio = mode;
+});
+let driving = true;
+const city = cityGame(score, (skip) => {
+	if (skip) driving = false;
+	enterMission();
 });
 const glimpses: Record<string, string> = {
 	dc: "It’s early enough that the coffee is still hot. I keep thinking about the person who fills out this form every Friday. I want to give that hour back.",
@@ -152,7 +159,7 @@ function begin() {
 	const chapter = route[memories.length];
 	turns++;
 	progress(0);
-	phase = "play";
+	phase = driving ? "drive" : "play";
 	root.dataset.phase = phase;
 	root.dataset.place = chapter.id;
 	root.style.setProperty("--tone", chapter.color);
@@ -163,6 +170,19 @@ function begin() {
 	counters();
 	find("song-name").textContent = chapter.song;
 	score.play(chapter.track);
+	if (driving) {
+		theater.hidden = true;
+		peek(false);
+		city.open(chapter, memories.length);
+		return;
+	}
+	enterMission();
+}
+function enterMission() {
+	const chapter = route[memories.length];
+	phase = "play";
+	root.dataset.phase = phase;
+	theater.hidden = false;
 	info(
 		`0${memories.length + 1} / 05   ·   ${chapter.place}`,
 		chapter.goal,
@@ -201,6 +221,7 @@ function begin() {
 	stage(chapter);
 }
 function finish() {
+	city.close();
 	turns++;
 	const serial = turns;
 	phase = "end";
@@ -286,14 +307,69 @@ function rewind(i: number) {
 }
 function setBlocked(value: boolean) {
 	for (const el of root.querySelectorAll<HTMLElement>(
-		".gamehead,.playfield,.gamefoot",
+		".gamehead,.playfield,.gamefoot,#drive-view",
 	))
 		el.inert = value;
 }
+function readSlot() {
+	try {
+		return decode(localStorage.getItem(slot));
+	} catch {
+		return undefined;
+	}
+}
+const checkpoint = find("save-ride"),
+	erase = find("clear-ride"),
+	advice = find("saved-note");
+function savedLabel() {
+	const data = readSlot();
+	erase.hidden = !data;
+	for (const id of ["launch", "game-link"]) {
+		const b = find(id);
+		if (b.lastChild?.nodeType === Node.TEXT_NODE)
+			b.lastChild.nodeValue = data ? " Continue game" : " Play my future";
+	}
+	return data;
+}
+savedLabel();
+checkpoint.onclick = () => {
+	if (memories.length >= route.length) return;
+	const { collected, paint } = city.snapshot();
+	try {
+		localStorage.setItem(
+			slot,
+			encode(route, memories, collected, paint, driving),
+		);
+		if (!savedLabel()) throw Error("Storage unavailable");
+		advice.textContent =
+			"Saved on this device. Continue game resumes this chapter from the last stop.";
+	} catch {
+		advice.textContent =
+			"Couldn’t save on this device. Stay in the game to keep playing.";
+	}
+};
+erase.onclick = () => {
+	try {
+		localStorage.removeItem(slot);
+		savedLabel();
+		advice.textContent =
+			"Saved checkpoint cleared. Your current game is still open.";
+	} catch {
+		advice.textContent = "Couldn’t clear the checkpoint. Check site storage.";
+	}
+};
 function rest() {
 	if (!pause.hidden || !dialog.open) return;
+	checkpoint.hidden = memories.length >= route.length;
+	const data = savedLabel();
+	advice.textContent =
+		(data ? `Saved through ${data.choices.length} of 5 goals. ` : "") +
+		(checkpoint.hidden
+			? "Save your ending from the final scene."
+			: "Save completed goals and unlocked colors here. Your current mission restarts when you return.");
 	resumeTarget = document.activeElement as HTMLElement;
 	air.stop();
+	city.pause(true);
 	score.pause(true);
 	pause.hidden = false;
 	setBlocked(true);
@@ -303,12 +379,15 @@ function resume() {
 	pause.hidden = true;
 	setBlocked(false);
 	score.pause(false);
+	city.pause(false);
 	if (phase === "play") air.play(route[memories.length].id);
 	(resumeTarget && root.contains(resumeTarget) ? resumeTarget : hud).focus({
 		preventScroll: true,
 	});
 }
 function start() {
+	city.close();
+	driving = true;
 	memories = [];
 	route = itinerary(
 		Array.from(
@@ -324,6 +403,7 @@ function closeGame() {
 }
 function leave() {
 	turns++;
+	city.close();
 	score.close();
 	air.stop();
 	peek(false);
@@ -333,10 +413,21 @@ function leave() {
 	memory.removeAttribute("src");
 }
 find("exit-game").onclick = find("leave-game").onclick = closeGame;
-find("restart-game").onclick =
-	find("launch").onclick =
-	find("game-link").onclick =
-		start;
+find("restart-game").onclick = start;
+find("launch").onclick = find("game-link").onclick = () => {
+	const data = savedLabel();
+	if (!data) {
+		start();
+		return;
+	}
+	city.close();
+	route = data.route;
+	memories = data.choices;
+	driving = data.driving;
+	city.restore(data.collected, data.paint, route[memories.length - 1]?.id);
+	dialog.showModal();
+	begin();
+};
 find("resume-game").onclick = resume;
 find("rest").onclick = rest;
 music.onclick = () => score.toggle();

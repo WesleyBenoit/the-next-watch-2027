@@ -21,7 +21,11 @@ export function validate(markup) {
 		"Unexpected vendor credit",
 	);
 	assert(
-		markup.includes('id="launch"') && markup.includes('src="play.js"'),
+		markup.includes('id="launch"') &&
+			markup.includes('src="play.js"') &&
+			markup.includes('id="drive-view"') &&
+			markup.includes('href="drive.css"') &&
+			markup.includes('id="arrive"'),
 		"Missing game",
 	);
 	assert.equal((markup.match(/class="card"/g) || []).length, 5);

@@ -1,0 +1,508 @@
+/* Full viewport driving mode. Keep the center clear at narrow and wide aspect ratios. */
+#horizon[data-phase="drive"] {
+	--inset: clamp(16px, 3.3vw, 64px);
+	--edge-y: max(18px, env(safe-area-inset-top));
+	height: 100dvh;
+	min-height: 0;
+	overflow: hidden;
+	padding: 0;
+	display: block;
+}
+#horizon[data-phase="drive"]:before,
+#horizon[data-phase="drive"]:after,
+#horizon[data-phase="drive"] .gamefoot,
+#horizon[data-phase="drive"] .playfield,
+#horizon[data-phase="drive"] #chapters,
+#horizon[data-phase="drive"] #game-name {
+	display: none;
+}
+#horizon[data-phase="drive"] .gamehead {
+	position: absolute;
+	right: var(--inset);
+	top: var(--edge-y);
+	border: 0;
+	padding: 0;
+	z-index: 3;
+	width: auto;
+	left: auto;
+}
+#drive-view {
+	position: absolute;
+	inset: 0;
+	background: #0b1c2c;
+	outline: 0;
+	isolation: isolate;
+	overflow: hidden;
+	user-select: none;
+	touch-action: none;
+}
+#drive-view canvas:not(#radar),
+.cityshade {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+#boulevard {
+	touch-action: none;
+	cursor: grab;
+}
+#boulevard:active {
+	cursor: grabbing;
+}
+.cityshade {
+	pointer-events: none;
+	background:
+		linear-gradient(#020b1c9a, transparent 23%, transparent 67%, #021025bb),
+		radial-gradient(ellipse at 50% 50%, transparent 48%, #020d2240);
+}
+#drive-view.turbo .cityshade {
+	box-shadow: inset 0 0 92px #38cfff70;
+}
+#drive-view[data-view="loading"]:after {
+	content: "Opening the city…";
+	position: absolute;
+	left: 50%;
+	top: 39%;
+	transform: translateX(-50%);
+	background: #001221ea;
+	color: white;
+	font: 700 16px Space;
+	padding: 12px 20px;
+	border-radius: 30px;
+	pointer-events: none;
+}
+#drive-view button,
+#horizon[data-phase="drive"] .gameprefs button {
+	color: #f5fbff;
+	background: #04152bed;
+	border: 1px solid #f0fbff5e;
+	min-height: 44px;
+	min-width: 44px;
+	border-radius: 30px;
+	font: 700 14px Space;
+	white-space: nowrap;
+	box-shadow: 0 5px 14px #020c2421;
+}
+#drive-view button {
+	padding: 0 18px;
+}
+#drive-view button:hover,
+#horizon[data-phase="drive"] .gameprefs button:hover {
+	border-color: #adf9ff;
+	color: #a7f7ff;
+}
+#drive-view #pilot,
+#drive-view #to-road,
+#drive-view button.pressed {
+	background: #9bf4ff;
+	color: #001529;
+	border-color: #a2f3ff;
+}
+#drive-view #pilot[aria-pressed="true"] {
+	background: #ffcf82;
+	color: #101d2e;
+	border-color: #ffecaa;
+}
+#drive-view .dispatch,
+#street-note,
+#key-tip,
+#drive-view .dash {
+	color: white;
+	pointer-events: none;
+}
+.dispatch {
+	border-left: 3px solid #91f0ff;
+	background: linear-gradient(92deg, #031126ed 10%, #071833db 72%, #07183300);
+	padding: 13px 42px 15px 18px;
+	position: absolute;
+	top: var(--edge-y);
+	left: var(--inset);
+	max-width: min(52%, 490px);
+	min-width: min(40%, 328px);
+}
+#leg-index,
+#tokens,
+#unit {
+	font: 700 12px Space;
+	letter-spacing: 0.13em;
+	color: #98f3ff;
+	text-transform: uppercase;
+}
+#destination {
+	font: 700 clamp(21px, 2vw, 36px) / 1.05 Space;
+	letter-spacing: -0.045em;
+	margin: 6px 0 9px;
+	text-wrap: balance;
+}
+.miles,
+.road-bottom,
+.street-tools,
+.modes,
+.dash-num,
+#paints,
+.guidebuttons,
+.navgroup,
+.pedals,
+.pedals > div {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.miles {
+	font: 600 15px / 1.2 Space;
+}
+#bearing {
+	display: inline-block;
+	font-size: 20px;
+	line-height: 18px;
+	color: #91f0ff;
+}
+#district {
+	color: #cbdfee;
+	font-size: 14px;
+}
+.street-tools {
+	position: absolute;
+	right: var(--inset);
+	top: calc(var(--edge-y) + 56px);
+}
+#street-note {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	top: 24%;
+	width: max-content;
+	max-width: 74%;
+	border-radius: 10px;
+	text-align: center;
+	background: #071627ed;
+	padding: 11px 18px;
+	color: #ffe8b5;
+	font: 700 16px / 1.4 Space;
+	z-index: 1;
+}
+.road-bottom {
+	position: absolute;
+	left: var(--inset);
+	right: var(--inset);
+	bottom: max(24px, env(safe-area-inset-bottom));
+	justify-content: space-between;
+	align-items: flex-end;
+	pointer-events: none;
+}
+.modes,
+.pedals {
+	pointer-events: auto;
+}
+#radar {
+	width: clamp(115px, 12vw, 191px);
+	aspect-ratio: 1;
+	border-radius: 23%;
+	border: 2px solid #bbebf6bb;
+	box-shadow: 0 8px 30px #06101da3;
+	background: #0a2334;
+}
+.navgroup {
+	align-items: flex-end;
+	gap: 15px;
+}
+#key-tip {
+	text-align: center;
+	font: 600 14px Space;
+	text-shadow: 0 1px 6px #000;
+	position: absolute;
+	left: 50%;
+	bottom: 4px;
+	transform: translateX(-50%);
+	width: max-content;
+}
+#drive-view .dash {
+	padding: 8px 15px 11px;
+	border-radius: 13px;
+	background: #07162be8;
+	min-width: 115px;
+}
+.dash-num {
+	align-items: baseline;
+	gap: 7px;
+}
+#mph {
+	font: 800 italic 33px Orbitron;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+}
+#tokens {
+	color: #ffdb93;
+}
+#power {
+	height: 4px;
+	background: #354955;
+	margin: 5px 0;
+	border-radius: 3px;
+}
+#power i {
+	height: 100%;
+	width: var(--charge);
+	background: #86faff;
+	display: block;
+}
+#road-tools {
+	position: absolute;
+	z-index: 4;
+	inset: 0;
+	overflow: auto;
+	display: grid;
+	place-items: center;
+	background: #011021ec;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+}
+.road-inner {
+	width: min(570px, 90%);
+	padding: 25px 0;
+}
+.road-inner h2 {
+	font: 700 clamp(34px, 4vw, 53px) / 1.25 Space;
+	letter-spacing: -0.055em;
+}
+.road-inner p {
+	margin: 9px 0;
+	color: #d1dfed;
+}
+#paints {
+	margin: 21px 0;
+	flex-wrap: wrap;
+}
+#paints button {
+	background: var(--paint);
+	border: 3px solid #233845;
+}
+#paints button[aria-pressed="true"] {
+	border-color: #fff;
+}
+.guidebuttons {
+	flex-wrap: wrap;
+}
+#drive-view:has(#road-tools:not([hidden])) ~ .gamehead {
+	display: none;
+}
+.pedals {
+	display: none;
+}
+@media (max-width: 1050px) {
+	#key-tip {
+		display: none;
+	}
+}
+@media (pointer: coarse), (max-width: 840px) {
+	#key-tip {
+		display: none;
+	}
+	.pedals {
+		display: flex;
+		position: absolute;
+		inset: auto var(--inset) max(14px, env(safe-area-inset-bottom));
+		justify-content: space-between;
+		gap: 4px;
+		pointer-events: none;
+	}
+	.pedals > div {
+		pointer-events: auto;
+		gap: 6px;
+	}
+	#drive-view [data-press] {
+		touch-action: none;
+		width: clamp(47px, 13.8vw, 72px);
+		height: clamp(54px, 14vw, 68px);
+		border-radius: 18px;
+		padding: 0;
+		font: bold 30px Space;
+		background: #071b30dc;
+		color: white;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+	#drive-view #nitro {
+		font: 700 13px Space;
+		color: #ffda92;
+	}
+	#drive-view #nitro.pressed {
+		color: #182137;
+	}
+	#drive-view [data-press="ArrowUp"] {
+		background: #85f7ff;
+		color: #082238;
+	}
+	#drive-view [data-press="ArrowUp"].pressed {
+		background: #fff;
+	}
+	.road-bottom {
+		bottom: calc(max(14px, env(safe-area-inset-bottom)) + 82px);
+	}
+	.navgroup {
+		align-items: flex-end;
+		gap: 7px;
+	}
+	#radar {
+		width: clamp(92px, 15vw, 135px);
+	}
+	#drive-view .dash {
+		min-width: 0;
+		padding: 7px 10px;
+	}
+	#mph {
+		font-size: 21px;
+	}
+	#tokens,
+	#unit {
+		font-size: 10px;
+	}
+	#drive-view button {
+		padding: 0 12px;
+	}
+}
+@media (max-width: 700px) {
+	#horizon[data-phase="drive"] {
+		--inset: 14px;
+		--edge-y: max(12px, env(safe-area-inset-top));
+	}
+	#horizon[data-phase="drive"] .gameprefs {
+		gap: 6px;
+	}
+	#horizon[data-phase="drive"] #music span {
+		display: none;
+	}
+	.dispatch {
+		top: calc(var(--edge-y) + 55px);
+		padding: 11px 18px 13px 11px;
+		max-width: calc(100% - 130px);
+		width: max-content;
+	}
+	#leg-index {
+		font-size: 10px;
+	}
+	#destination {
+		font-size: clamp(17px, 5vw, 24px);
+		margin: 5px 0 7px;
+	}
+	.miles,
+	#district {
+		font-size: 12px;
+		gap: 5px;
+	}
+	.street-tools {
+		flex-direction: column;
+		gap: 6px;
+		align-items: flex-end;
+	}
+	#drive-view button {
+		font-size: 13px;
+		padding: 0 12px;
+	}
+	#street-note {
+		top: 32%;
+		font-size: 13px;
+		max-width: 90%;
+	}
+	.modes {
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 5px;
+	}
+	.road-bottom {
+		bottom: calc(max(14px, env(safe-area-inset-bottom)) + 68px);
+	}
+	#radar {
+		width: clamp(80px, 25vw, 120px);
+	}
+	#drive-view .road-inner {
+		font-size: 15px;
+	}
+	#drive-view .pedals > div {
+		gap: 4px;
+	}
+	#drive-view .dispatch {
+		max-width: calc(100% - 139px);
+	}
+}
+@media (max-height: 540px) {
+	#horizon[data-phase="drive"] {
+		--inset: 12px;
+		--edge-y: max(7px, env(safe-area-inset-top));
+	}
+	#horizon[data-phase="drive"] .gameprefs {
+		gap: 5px;
+	}
+	#horizon[data-phase="drive"] #music span {
+		display: none;
+	}
+	#drive-view .dispatch {
+		max-width: 41vw;
+		padding: 6px 12px;
+		top: var(--edge-y);
+	}
+	#destination {
+		font-size: 17px;
+		margin: 2px 0;
+	}
+	#leg-index {
+		font-size: 9px;
+	}
+	.miles,
+	#district {
+		font-size: 11px;
+	}
+	#radar {
+		width: 76px;
+	}
+	.road-bottom {
+		bottom: 72px;
+	}
+	#drive-view [data-press] {
+		height: 48px;
+		width: 50px;
+	}
+	#drive-view .street-tools {
+		flex-direction: row;
+		top: calc(var(--edge-y) + 49px);
+		gap: 4px;
+	}
+	#drive-view .modes {
+		flex-direction: row;
+		gap: 4px;
+	}
+	#drive-view button {
+		padding: 0 9px;
+		font-size: 12px;
+	}
+	#drive-view .dash {
+		padding: 6px;
+	}
+	#key-tip {
+		display: none;
+	}
+	#street-note {
+		top: 27%;
+	}
+}
+@media (max-height: 540px) and (max-width: 500px) {
+	#drive-view .dispatch {
+		top: 56px;
+	}
+	#drive-view .street-tools {
+		flex-direction: column;
+	}
+}
+#break-screen #saved-note {
+	color: #bddbee;
+	font-size: 14px;
+}
+#break-screen {
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+#break-screen > div {
+	margin-block: auto;
+}

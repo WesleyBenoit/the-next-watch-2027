@@ -1,6 +1,35 @@
 // One score belongs to one play session. Music is requested only after a gesture.
 export class Score {
 	private ctx?: AudioContext;
+	private motor?: { osc: OscillatorNode; level: GainNode };
+	engine(speed: number, live: boolean) {
+		const ctx = this.ctx;
+		if (!ctx || ctx.state === "closed") return;
+		if (!this.motor && live && speed > 0.5) {
+			const osc = ctx.createOscillator(),
+				level = ctx.createGain(),
+				filter = ctx.createBiquadFilter();
+			osc.type = "triangle";
+			osc.frequency.value = 48;
+			level.gain.value = 0;
+			filter.frequency.value = 250;
+			osc.connect(filter);
+			filter.connect(level);
+			level.connect(ctx.destination);
+			osc.start();
+			this.motor = { osc, level };
+		}
+		if (!this.motor) return;
+		const { osc, level } = this.motor,
+			t = ctx.currentTime;
+		osc.frequency.setTargetAtTime(39 + Math.min(93, speed * 3.1), t, 0.1);
+		level.gain.setTargetAtTime(
+			live && speed > 0.6 ? 0.025 + Math.min(0.031, speed * 0.001) : 0,
+			t,
+			0.085,
+		);
+	}
+
 	private media?: HTMLAudioElement;
 	private releaseMedia() {
 		const player = this.media;
@@ -127,6 +156,7 @@ export class Score {
 		this.selected = "";
 		const ctx = this.ctx;
 		this.ctx = undefined;
+		this.motor = undefined;
 		if (ctx) void ctx.close().catch(() => {});
 	}
 }
