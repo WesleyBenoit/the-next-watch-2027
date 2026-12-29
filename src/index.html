@@ -21,7 +21,9 @@
 <button id="home" aria-label="Wesley Benoit, return to overview"><img width="45" height="45" src="compass.svg" alt="">Wesley Benoit</button>
 <nav aria-label="Vision board">
 <button id="overview" aria-pressed="true"><svg class="ic grid" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Board</button>
-<button id="summary"><svg class="ic mail" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span>Future letter</span></button>
+<button id="atlas"><svg class="ic globe" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2a15 15 0 0 0 0 20 15 15 0 0 0 0-20Z"/></svg><span>Globe &amp; plan</span></button>
+<button id="about"><svg class="ic star" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 1 2.1 8.9L23 12l-8.9 2.1L12 23l-2.1-8.9L1 12l8.9-2.1Z"/></svg><span>Behind the Vision</span></button>
+<button id="summary"><svg class="ic mail" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span><b>Future </b>Letter</span></button>
 <button data-log><svg class="ic book" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span>Watch log</span></button>
 </nav>
 <button id="download" class="outline" aria-label="Save board"><svg class="ic save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg><span>Save board</span></button>
@@ -43,8 +45,10 @@
 </div>
 <div class="actions">
 <button id="explore" class="primary"><span>Explore my vision</span><svg class="ic arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-<button id="play"><span class="play-icon"><svg class="ic play" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="ic pause" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span><span id="playText">Play journey</span></button>
+<button id="play"><span class="play-icon"><svg class="ic play" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="ic pause" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span><span id="playText">Play 15s film</span></button>
+<button id="skip" hidden>Skip to letter <svg class="ic arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </div>
+<div id="film-track" hidden><span></span></div>
 </div>
 <div class="controller">
 <button id="prev" class="icon" aria-label="Previous vision"><svg class="ic back" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -56,10 +60,12 @@
 <div class="bar">
 <h2 id="board-title">Five visions</h2>
 <div class="rule"></div>
-<span id="guide" role="status">Drag to reorder</span>
+<button id="family-first" aria-pressed="false"><svg class="ic heart" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 4 13C-3 5 7 0 12 6 17 0 27 5 20 13Z"/></svg><span>Put family first</span></button>
+<span id="guide" role="status">Drag cards to change the ending</span>
 <button id="swap" aria-pressed="false"><svg class="ic swap" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg><span>Arrange</span></button>
 <button id="reset" class="icon" aria-label="Restore original order" title="Restore original order"><svg class="ic reset" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
 </div>
+<p id="order-status" role="status"></p>
 <div id="sea">
 <article class="piece" data-id="dc">
 <button class="card" aria-pressed="false">
@@ -126,7 +132,7 @@
 </section>
 </main>
 <footer>
-<button id="about"><svg class="ic info" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 7.8v.4"/></svg> Behind the board</button>
+<small class="independent">Personal aspirations &nbsp; / &nbsp; Independent project</small>
 <span>Wesley Benoit &nbsp; / &nbsp; 2027</span>
 <a href="https://VanguardAISystems.ai" target="_blank" rel="noopener noreferrer" aria-label="Powered by Vanguard AI Systems, opens in a new tab">Powered by Vanguard AI Systems <svg class="ic exit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </footer>
@@ -136,15 +142,15 @@
 <p class="eyebrow" id="where"></p><h2 id="story-title"></h2>
 <p id="aspiration"></p><p id="detail"></p>
 <div class="goal"><h3>My first step</h3><p id="commitment"></p></div>
-<div class="pair"><button class="primary" id="act"><span></span><svg class="ic arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button data-close>Back to board</button></div>
+<div class="pair"><button class="primary" id="act"><span></span><svg class="ic arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button id="see-plan"><svg class="ic globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2a15 15 0 0 0 0 20 15 15 0 0 0 0-20Z"/></svg> View plan</button><button data-close class="story-back">Back to board</button></div>
 </div></dialog>
 <dialog id="journey" aria-labelledby="end-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
 <div class="inside">
-<p class="eyebrow">Imagining December 2027</p>
+<p class="eyebrow">A letter from my future self · December 31, 2027</p>
 <div id="route" class="strip"></div><h2 id="end-title">Dear Wesley,</h2>
 <p id="final-note"></p>
 <p class="signature"><span id="promise"></span><br>— Wesley</p>
-<div class="pair"><button class="primary" id="print"><svg class="ic print" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M5 17H2V8h20v9h-3M6 14h12v7H6zM17 11h1"/></svg> Print or save PDF</button><button data-log>Watch log</button><button id="reorder">Rearrange</button></div>
+<div class="pair"><button class="primary" id="print"><svg class="ic print" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M5 17H2V8h20v9h-3M6 14h12v7H6zM17 11h1"/></svg> Print or save PDF</button><button data-log>Watch log</button><button id="replay">Replay film</button><button id="reorder">Rearrange</button></div>
 </div></dialog>
 <dialog id="storyboard" aria-labelledby="art-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
 <div class="inside">
@@ -157,19 +163,54 @@
 </div></dialog>
 <dialog id="making" aria-labelledby="make-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
 <div class="inside">
-<p class="eyebrow">Behind the board</p><h2 id="make-title">The picture I kept</h2>
+<p class="eyebrow">Behind the Vision</p><h2 id="make-title">The picture I kept</h2>
 <p>My first board ended with an empty chair at dinner. I wanted to show what being there actually looks like. So I gave OpenAI a family photo and imagined the four of us in Santorini. My daughter still has her purple glasses.</p>
 <div class="compare"><img src="art/map.webp" width="1536" height="1024" loading="lazy" alt="The first illustrated board ends with an empty chair."><img src="art/family.webp" id="follow" width="1860" height="846" alt="The new illustration shows all four of us traveling together."></div>
-<div class="slider">First idea<input type="range" min="0" max="100" value="54" id="compare" aria-label="Compare the original board and the new family scene">New vision</div>
-<p>I used Codex to turn five illustrations into a movable board. The order changes the route, the letter and the wallpaper. The first card gets the last word.</p>
+<div class="slider"><button id="before">First idea</button><input type="range" min="0" max="100" value="100" id="compare" aria-label="Compare the original board and the new family scene"><button id="after">Family portrait</button></div>
+<section class="process" aria-label="How I made the board">
+<h3>What I asked OpenAI to draw</h3>
+<div id="prompts" role="group" aria-label="Image prompt excerpts"></div>
+<blockquote id="quote" aria-live="polite"></blockquote>
+<p id="reason"></p>
+<h3>What I built with Codex</h3>
+<p>“Helping others grow while being present at home” was my answer when I was asked what would make the year a win. I wanted you to feel the choice. I used Codex to connect the five cards to a globe, a film and 120 possible letters. Put family first and my last promise changes.</p>
+<p class="hint">In an early test, replaying from the last card took me straight back to the letter. I changed the film so every replay starts with the priority you chose.</p>
+</section>
 <p class="hint">These are my aspirations and imagined scenes. This is a personal project, independent of any government agency.</p>
 <a class="external" href="https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Original concept PDF opens in a new tab">Original concept PDF <svg class="ic exit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div></dialog>
+<dialog id="world" aria-labelledby="world-title">
+<button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
+<div class="inside">
+<p class="eyebrow">My 2027 plan &nbsp; / &nbsp; Imagined stops</p>
+<h2 id="world-title">From December back to today</h2>
+<div id="stops" role="group" aria-label="Choose a goal"></div>
+<div class="itinerary">
+<div class="map-view">
+<canvas id="earth" tabindex="0" role="img" aria-label="3D Earth with a route between five goals" aria-describedby="map-help"></canvas>
+<h3 id="city"></h3>
+<p class="hint" id="map-help">Drag or use arrow keys to rotate. Home recenters.</p>
+</div>
+<div class="path">
+<p class="eyebrow" id="plan-name"></p>
+<p id="december" aria-live="polite"></p>
+<ol id="quarters" reversed></ol>
+<p class="hint">Select a milestone to preview it in my watch log.</p>
+</div>
+</div>
+</div>
+</dialog>
 <dialog id="log" aria-labelledby="log-title">
 <button class="icon x" data-close aria-label="Close watch log"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
 <div class="inside"><p class="eyebrow">2027 · Personal journal</p><h2 id="log-title">Watch log</h2>
 <p class="hint">Notes stay in this browser profile. Anyone using it can read them. Leave out sensitive details and export a copy to keep.</p>
 <div class="months" role="group" aria-label="Choose a month"><button data-month="0" aria-pressed="false">Jan</button><button data-month="1" aria-pressed="false">Feb</button><button data-month="2" aria-pressed="false">Mar</button><button data-month="3" aria-pressed="false">Apr</button><button data-month="4" aria-pressed="false">May</button><button data-month="5" aria-pressed="false">Jun</button><button data-month="6" aria-pressed="false">Jul</button><button data-month="7" aria-pressed="false">Aug</button><button data-month="8" aria-pressed="false">Sep</button><button data-month="9" aria-pressed="false">Oct</button><button data-month="10" aria-pressed="false">Nov</button><button data-month="11" aria-pressed="false">Dec</button></div>
+<div id="preview" hidden>
+<p id="suggested"></p>
+<button id="append">Add to month</button>
+<button id="dismiss">Dismiss</button>
+<p id="append-status" role="status"></p>
+</div>
 <label for="note" id="prompt"></label>
 <textarea id="note" maxlength="800" rows="4" placeholder="A moment I want to remember…"></textarea>
 <div class="status"><span id="saved" role="status"></span><span id="length"></span></div>

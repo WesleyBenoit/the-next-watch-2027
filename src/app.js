@@ -1,3 +1,5 @@
+import { createGlobe } from "./globe.js";
+import { plans } from "./plans.js";
 // Story content lives beside its matching card and moves with it.
 /** @param {string} id */
 function el(id) {
@@ -43,7 +45,55 @@ const deck = pieces.map((piece) => {
 	};
 });
 const base = deck.map((_, i) => i);
-let order = [...base];
+const layoutKey = "horizon.2027.order";
+const family = deck.findIndex((d) => d.slug === "family");
+const notice = el("order-status");
+const limited = "Order is temporary. Browser storage unavailable.";
+function loadLayout() {
+	/** @type {string|null|undefined} */ let raw;
+	try {
+		raw = localStorage.getItem(layoutKey);
+	} catch {
+		notice.textContent = limited;
+	}
+	if (raw == null) return [...base];
+	try {
+		const saved = JSON.parse(raw);
+		if (
+			Array.isArray(saved) &&
+			saved.length === base.length &&
+			new Set(saved).size === base.length
+		) {
+			const ids = saved.map((slug) =>
+				deck.findIndex((item) => item.slug === slug),
+			);
+			if (ids.every((i) => i >= 0)) return ids;
+		}
+	} catch {
+		/* A damaged layout must not affect the journal. */
+	}
+	notice.textContent = "Saved order unreadable. Showing the original board.";
+	return [...base];
+}
+let order = loadLayout();
+/** @type {number[] | null} */
+let previousOrder = null;
+function isDefault() {
+	return order.every((v, i) => v === i);
+}
+function persist() {
+	try {
+		if (isDefault()) localStorage.removeItem(layoutKey);
+		else
+			localStorage.setItem(
+				layoutKey,
+				JSON.stringify(order.map((i) => deck[i].slug)),
+			);
+		notice.textContent = "";
+	} catch {
+		notice.textContent = limited;
+	}
+}
 const guide = el("guide");
 const intro = guide.textContent;
 const scene = dialog("scene");
@@ -62,16 +112,49 @@ const home = {
 let active = -1,
 	swapping = false,
 	picked = -1;
-let timer = 0;
-const interval = 9000;
+const interval = 3000;
+let timer = 0,
+	remaining = interval,
+	started = 0,
+	filming = false;
+function playLabel() {
+	el("playText").textContent = filming
+		? timer
+			? "Pause film"
+			: "Resume film"
+		: isDefault()
+			? "Play 15s film"
+			: "Replay 15s film";
+	el("play").classList.toggle("playing", !!timer);
+	el("explore").hidden = filming;
+	el("skip").hidden = el("film-track").hidden = !filming;
+	stage.classList.toggle("filming", filming);
+	stage.classList.toggle("paused", filming && !timer);
+}
 function stopPlay() {
 	window.clearTimeout(timer);
 	timer = 0;
-	el("playText").textContent =
-		active === -1 ? "Play journey" : "Play from here";
-	el("play").classList.remove("playing");
+	if (filming && active >= 0) {
+		el("story").textContent = deck[active].headline;
+		scheduleSky();
+	}
+	filming = false;
+	playLabel();
 }
 function renderDeck() {
+	const first = order[0] === family;
+	const familyButton = el("family-first");
+	familyButton.setAttribute("aria-pressed", String(first));
+	familyButton
+		.querySelector("span")
+		?.replaceChildren(
+			first
+				? previousOrder
+					? "Undo family first"
+					: "Family leads · reset"
+				: "Put family first",
+		);
+
 	for (const [index, id] of order.entries()) {
 		const { piece, card } = deck[id];
 		if (sea.children[index] !== piece)
@@ -104,8 +187,11 @@ function exchange(a, b) {
 	const ai = order.indexOf(a),
 		bi = order.indexOf(b);
 	[order[ai], order[bi]] = [b, a];
+	previousOrder = null;
+	persist();
+	if (active !== -1) display(-1);
 	swapMode(false);
-	guide.textContent = `${deck[order[0]].name} leads your board.`;
+	guide.textContent = `${deck[order[0]].name} leads the film and letter.`;
 	deck[a].card.focus({ preventScroll: true });
 }
 el("swap").onclick = () => {
@@ -115,8 +201,26 @@ el("swap").onclick = () => {
 el("reset").onclick = () => {
 	stopPlay();
 	order = [...base];
+	previousOrder = null;
+	persist();
+	choose(-1);
 	swapMode(false);
 	guide.textContent = "Order restored. Your notes are unchanged.";
+};
+el("family-first").onclick = () => {
+	const first = order[0] === family;
+	if (first) {
+		order = previousOrder ?? [...base];
+		previousOrder = null;
+	} else {
+		previousOrder = [...order];
+		order = [family, ...order.filter((id) => id !== family)];
+	}
+	persist();
+	choose(first ? -1 : family);
+	guide.textContent = first
+		? "Order restored. Drag to change the ending."
+		: "My last promise is now to my kids.";
 };
 const copy = /** @type {HTMLElement} */ (document.querySelector(".copy"));
 /** @param {number} id */
@@ -132,16 +236,12 @@ function display(id) {
 	el("line1").textContent = item.first;
 	el("line2").textContent = item.second;
 	el("location").textContent = item.place;
-	el("story").textContent = item.headline;
+	el("story").textContent = filming ? plans[id].film : item.headline;
 	el("overview").setAttribute("aria-pressed", String(id === -1));
 	el("explore")
 		.querySelector("span")
 		?.replaceChildren(id === -1 ? "Explore my vision" : "My first step");
-	el("playText").textContent = timer
-		? "Pause journey"
-		: id === -1
-			? "Play journey"
-			: "Play from here";
+	playLabel();
 	copy.classList.remove("appear");
 	void copy.offsetWidth;
 	copy.classList.add("appear");
@@ -174,30 +274,50 @@ function showSummary() {
 	el("promise").textContent = deck[order[0]].promise;
 	summary.showModal();
 }
-function play() {
-	el("play").classList.add("playing");
-	el("playText").textContent = "Pause journey";
+function pauseFilm() {
+	if (!timer) return;
+	window.clearTimeout(timer);
+	timer = 0;
+	remaining = Math.max(0, remaining - (performance.now() - started));
+	playLabel();
+}
+function advance() {
+	started = performance.now();
 	timer = window.setTimeout(() => {
 		const next = order[order.indexOf(active) + 1];
 		if (next === undefined) {
 			showSummary();
 			return;
 		}
+		remaining = interval;
 		display(next);
-		play();
-	}, interval);
+		advance();
+	}, remaining);
+	scheduleSky();
+	playLabel();
 }
-el("play").onclick = () => {
+function play() {
 	if (timer) {
-		stopPlay();
+		pauseFilm();
 		return;
 	}
-	if (swapping) swapMode(false);
-	if (active < 0) display(order[0]);
+	if (!filming) {
+		window.scrollTo({ top: 0, behavior: "instant" });
+		filming = true;
+		remaining = interval;
+		display(order[0]);
+	}
+	advance();
+}
+el("play").onclick = play;
+el("replay").onclick = () => {
+	summary.close();
 	play();
+	button("play").focus({ preventScroll: true });
 };
+el("skip").onclick = showSummary;
 document.addEventListener("visibilitychange", () => {
-	if (document.hidden) stopPlay();
+	if (document.hidden) pauseFilm();
 });
 el("home").onclick = el("overview").onclick = () => choose(-1);
 el("summary").onclick = () => {
@@ -361,8 +481,11 @@ for (const modal of document.querySelectorAll("dialog")) {
 el("about").onclick = () => {
 	stopPlay();
 	dialog("making").showModal();
+	dialog("making").scrollTop = 0;
 };
 renderDeck();
+playLabel();
+
 const comparison = /** @type {HTMLInputElement} */ (el("compare"));
 function compare() {
 	el("follow").style.clipPath =
@@ -373,6 +496,14 @@ function compare() {
 	);
 }
 comparison.oninput = compare;
+el("before").onclick = () => {
+	comparison.value = "0";
+	compare();
+};
+el("after").onclick = () => {
+	comparison.value = "100";
+	compare();
+};
 compare();
 
 // Each month has a separate key so changing one cannot overwrite other months.
@@ -394,6 +525,7 @@ const notes = months.map((_, i) => {
 });
 const transient = "Storage unavailable. Export before leaving.";
 function noteStatus() {
+	updatePreview();
 	if (unsaved.size > 0 && !unsaved.has(month))
 		el("saved").textContent =
 			"Other notes may be unsaved. Export before leaving.";
@@ -441,6 +573,7 @@ document.querySelectorAll("[data-log]").forEach((b) => {
 		stopPlay();
 		if (summary.open) summary.close();
 		selectMonth(month);
+		el("preview").hidden = true;
 		log.showModal();
 	});
 });
@@ -630,7 +763,45 @@ function paint() {
 	}
 	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 	ctx.clearRect(0, 0, w, h);
-	if (active !== -1 || reduced.matches) return;
+	if (reduced.matches) return;
+	if (filming) {
+		// Move a point of light through a perspective star field. The original
+		// illustrations stay still, including faces in the family portrait.
+		const phase = Math.min(
+			1,
+			(interval - remaining + (timer ? performance.now() - started : 0)) /
+				interval,
+		);
+		const tint = active === family ? "255,209,142" : "133,237,255";
+		const alpha = Math.max(0, Math.sin(phase * Math.PI));
+		ctx.lineWidth = 1.25;
+		for (const s of stars) {
+			const z = 1.45 - ((s.depth + phase * 0.34) % 1);
+			const x = w * (0.5 + (s.x - 0.5) / z),
+				y = h * (0.29 + (s.y - 0.33) / z);
+			if (y > h * 0.59 || x > w * 0.63) continue;
+			ctx.fillStyle = `rgba(${tint},${alpha * 0.72})`;
+			ctx.beginPath();
+			ctx.arc(x, y, Math.min(1.25, 0.67 / z), 0, Math.PI * 2);
+			ctx.fill();
+		}
+		ctx.shadowColor = `rgb(${tint})`;
+		ctx.shadowBlur = 9;
+		for (let k = 0; k < 44; k++) {
+			const t = phase - k * 0.0034;
+			if (t < 0) break;
+			const x = w * (0.025 + 0.68 * t),
+				y = h * (0.46 - 0.26 * Math.sin(t * 2.05) - 0.08 * t);
+			ctx.fillStyle = `rgba(${tint},${alpha * (1 - k / 44)})`;
+			ctx.beginPath();
+			ctx.arc(x, y, k === 0 ? 2.8 : 1.2 - k * 0.017, 0, Math.PI * 2);
+			ctx.fill();
+		}
+		ctx.shadowBlur = 0;
+		if (timer) scheduleSky();
+		return;
+	}
+	if (active !== -1) return;
 	ox += (tx - ox) * 0.12;
 	oy += (ty - oy) * 0.12;
 	for (const s of stars) {
@@ -658,3 +829,106 @@ stage.addEventListener("pointermove", (e) => {
 });
 new ResizeObserver(scheduleSky).observe(sky);
 reduced.addEventListener("change", scheduleSky);
+// Keep a single order for the cover, film, globe, and December letter.
+if (!isDefault()) {
+	display(order[0]);
+	guide.textContent = "Order restored from this browser.";
+}
+const world = dialog("world");
+const globe = createGlobe(
+	/** @type {HTMLCanvasElement} */ (el("earth")),
+	plans,
+	showPlan,
+	el("map-help"),
+);
+/** @param {string} text @param {()=>void} action */
+function control(text, action) {
+	const b = document.createElement("button");
+	b.textContent = text;
+	b.onclick = action;
+	return b;
+}
+/** @param {string} parent @param {number} index */
+function markChoice(parent, index) {
+	Array.from(el(parent).children).forEach((b, i) => {
+		b.setAttribute("aria-pressed", String(i === index));
+	});
+}
+for (const [id, d] of deck.entries()) {
+	const pick = () => {
+		markChoice("prompts", id);
+		el("quote").textContent = `“${plans[id].quote}”`;
+		el("reason").textContent = plans[id].reason;
+	};
+	el("prompts").append(control(d.name, pick));
+	if (id === family) pick();
+}
+/** @param {number} id */
+function showPlan(id) {
+	const plan = plans[id];
+	markChoice("stops", order.indexOf(id));
+	el("city").textContent = plan.city;
+	el("plan-name").textContent = deck[id].name;
+	el("december").textContent = `“${deck[id].letter}”`;
+	const list = el("quarters");
+	list.replaceChildren();
+	for (let q = 3; q >= 0; q--) {
+		const entry = document.createElement("li");
+		const action = plan.steps[q];
+		const milestone = control(action, () => {
+			selectMonth(q * 3);
+			el("suggested").textContent = `${deck[id].name} · ${action}`;
+			el("preview").hidden = false;
+			updatePreview();
+			log.showModal();
+			log.scrollTop = 0;
+		});
+		const label = document.createElement("strong");
+		label.textContent = `Q${q + 1}`;
+		milestone.prepend(label);
+		entry.append(milestone);
+		list.append(entry);
+	}
+	globe.center(id, order);
+}
+function openWorld() {
+	stopPlay();
+	if (scene.open) scene.close();
+	if (swapping) swapMode(false);
+	el("stops").replaceChildren(
+		...order.map((id) => control(deck[id].name, () => showPlan(id))),
+	);
+	world.showModal();
+	world.scrollTop = 0;
+	showPlan(active < 0 ? order[0] : active);
+}
+el("atlas").onclick = el("see-plan").onclick = openWorld;
+world.onclose = globe.stop;
+
+function updatePreview() {
+	if (el("preview").hidden) return;
+	el("append-status").textContent = "";
+	const add = button("append");
+	add.textContent = `+ Add to ${months[month].textContent}`;
+	const text = el("suggested").textContent ?? "";
+	const duplicate = editor.value.split("\n").includes(text);
+	const next = editor.value ? `${editor.value}\n${text}` : text;
+	add.disabled = duplicate || next.length > editor.maxLength;
+	if (add.disabled)
+		el("append-status").textContent = duplicate
+			? "Already in this month."
+			: "Not enough space. Choose another month or shorten the note.";
+	return next;
+}
+el("append").onclick = () => {
+	const next = updatePreview();
+	if (!next || button("append").disabled) return;
+	editor.value = next;
+	save();
+	el("preview").hidden = true;
+	editor.focus();
+};
+el("dismiss").onclick = () => {
+	el("preview").hidden = true;
+	editor.focus();
+};

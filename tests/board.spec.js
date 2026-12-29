@@ -66,13 +66,13 @@ test("Playback pauses, resumes and ends after five scenes", async ({
 	await page.clock.install();
 	await page.locator("#play").click();
 	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "dc");
-	await page.clock.fastForward(9200);
+	await page.clock.fastForward(3050);
 	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "systems");
 	await page.locator("#play").click();
 	await page.clock.fastForward(30000);
 	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "systems");
 	await page.locator("#play").click();
-	for (let k = 0; k < 4; k++) await page.clock.fastForward(9300);
+	for (let k = 0; k < 4; k++) await page.clock.fastForward(3050);
 	await expect(page.locator("#journey")).toBeVisible();
 });
 test("Export desktop and phone PNGs, cover changes with order", async ({
@@ -197,6 +197,7 @@ test("No horizontal scrolling at phone, tablet and desktop sizes", async ({
 test("Automated WCAG A and AA checks for board, detail, letter, log, process and export", async ({
 	page,
 }) => {
+	test.setTimeout(90000);
 	async function scan() {
 		const r = await new AxeBuilder({ page })
 			.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -215,6 +216,7 @@ test("Automated WCAG A and AA checks for board, detail, letter, log, process and
 		"#summary",
 		"header [data-log]",
 		"#about",
+		"#atlas",
 		"#download",
 	]) {
 		await page.locator(open).click();
@@ -318,4 +320,207 @@ test("Every card order makes a distinct matching letter with its own lead promis
 		return [letters.size, promises.size];
 	});
 	expect(result).toEqual([120, 5]);
+});
+test("Last scene replay always starts at the new lead, and the film takes 15 seconds", async ({
+	page,
+}) => {
+	await page.clock.install({ time: new Date("2027-01-01T00:00:00Z") });
+	await page.clock.pauseAt(new Date("2027-01-01T00:01:00Z"));
+	await card(page, "family").click();
+	await page.locator("#swap").click();
+	await card(page, "navy").click();
+	await card(page, "dc").click();
+	await page.locator("#play").click();
+	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "navy");
+	await page.clock.runFor(14999);
+	await expect(page.locator("#journey")).toBeHidden();
+	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "family");
+	await page.clock.runFor(1);
+	await expect(page.locator("#journey")).toBeVisible();
+	await page.locator("#replay").click();
+	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "navy");
+	await page.locator("#skip").click();
+	await expect(page.locator("#promise")).toContainText("next voice");
+});
+test("Family first drives all priority controls and undo restores the prior custom layout", async ({
+	page,
+}) => {
+	await card(page, "navy").dragTo(card(page, "phd"), { steps: 10 });
+	const order = () =>
+		page
+			.locator(".piece")
+			.evaluateAll((nodes) => nodes.map((n) => n.dataset.id));
+	const initial = await order();
+	await page.locator("#family-first").click();
+	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "family");
+	expect(await order()).toEqual(["family", ...initial.slice(0, 4)]);
+	await page.locator("#atlas").click();
+	await expect(page.locator("#stops button").first()).toContainText("Family");
+	await expect(page.locator("#city")).toContainText("Santorini");
+	await page.keyboard.press("Escape");
+	await page.locator("#summary").click();
+	await expect(page.locator("#promise")).toContainText("say yes");
+	await page.keyboard.press("Escape");
+	await page.locator("#family-first").click();
+	expect(await order()).toEqual(initial);
+	await page.reload();
+	expect(await order()).toEqual(initial);
+	await page.locator("#reset").click();
+	await page.reload();
+	expect(await order()).toEqual(["dc", "systems", "navy", "phd", "family"]);
+});
+test("Corrupt or unavailable saved layouts leave the board usable", async ({
+	page,
+}) => {
+	for (const raw of [
+		"{",
+		"{}",
+		'["dc","systems","phd","navy","unknown"]',
+		'["dc","dc","phd","navy","family"]',
+	]) {
+		await page.evaluate(
+			(v) => localStorage.setItem("horizon.2027.order", v),
+			raw,
+		);
+		await page.reload();
+		await expect(page.locator("#order-status")).toContainText("unreadable");
+		await expect(page.locator(".card").first()).toContainText("AI Engineering");
+	}
+	await page.addInitScript(() => {
+		Object.defineProperty(window, "localStorage", {
+			get() {
+				throw new Error("denied");
+			},
+		});
+	});
+	await page.reload();
+	await page.locator("#family-first").click();
+	await expect(page.locator("#order-status")).toContainText("temporary");
+	await expect(page.locator("#stage")).toHaveAttribute("data-scene", "family");
+});
+test("All five globe stops have four milestones, plus drag, keyboard, recenter and missing-map fallback", async ({
+	page,
+}) => {
+	await page.locator("#atlas").click();
+	const earth = page.locator("#earth");
+	await expect(earth).toHaveAttribute("data-land", "loaded");
+	const drawing = () => earth.evaluate((c) => c.toDataURL());
+	const start = await drawing();
+	await earth.press("ArrowRight");
+	expect((await drawing()) !== start).toBeTruthy();
+	await earth.press("Home");
+	expect((await drawing()) === start).toBeTruthy();
+	await earth.dragTo(earth, {
+		sourcePosition: { x: 100, y: 130 },
+		targetPosition: { x: 180, y: 140 },
+		steps: 6,
+	});
+	expect((await drawing()) !== start).toBeTruthy();
+	const unique = new Set();
+	for (const b of await page.locator("#stops button").all()) {
+		await b.click();
+		await expect(page.locator("#plan-name")).toHaveText(await b.textContent());
+		await expect(page.locator("#quarters strong")).toHaveText([
+			"Q4",
+			"Q3",
+			"Q2",
+			"Q1",
+		]);
+		for (const item of await page.locator("#quarters button").allTextContents())
+			unique.add(item);
+	}
+	expect(unique.size).toBe(20);
+	await page.route("**/land.json", (route) => route.abort());
+	await page.reload();
+	await page.locator("#atlas").click();
+	await expect(page.locator("#map-help")).toContainText("unavailable");
+	await expect(page.locator("#quarters button")).toHaveCount(4);
+});
+test("Milestones only append on request, honor month, capacity and duplicates", async ({
+	page,
+}) => {
+	await page.locator("header [data-log]").click();
+	const editor = page.locator("#note");
+	await editor.fill("previous January");
+	await page.locator('[data-month="1"]').click();
+	await editor.fill("x".repeat(800));
+	await page.keyboard.press("Escape");
+	await page.locator("#atlas").click();
+	await page.locator("#quarters button").last().click();
+	await expect(editor).toHaveValue("previous January");
+	const action = await page.locator("#suggested").textContent();
+	await page.locator('[data-month="1"]').click();
+	await expect(page.locator("#append")).toBeDisabled();
+	await expect(editor).toHaveValue("x".repeat(800));
+	await page.locator('[data-month="0"]').click();
+	await page.locator("#append").click();
+	await expect(editor).toHaveValue(`previous January\n${action}`);
+	await page.reload();
+	await page.locator("#explore").click();
+	await page.locator("#see-plan").click();
+	await page.locator("#quarters button").last().click();
+	await expect(page.locator("#append")).toBeDisabled();
+	await expect(page.locator("#append-status")).toContainText("Already");
+	await page.locator("#dismiss").click();
+	await expect(editor).toHaveValue(`previous January\n${action}`);
+});
+test("Portrait, prompt refinements and both ends of the art comparison", async ({
+	page,
+}) => {
+	await page.locator("#about").click();
+	await expect(page.locator("#compare")).toHaveValue("100");
+	for (const choice of await page.locator("#prompts button").all()) {
+		await choice.click();
+		await expect(page.locator("#quote")).not.toBeEmpty();
+		await expect(page.locator("#reason")).not.toBeEmpty();
+	}
+	await page.locator("#before").click();
+	await expect(page.locator("#compare")).toHaveValue("0");
+	await page.locator("#after").click();
+	await expect(page.locator("#compare")).toHaveValue("100");
+});
+test("Five cards fit on a standard phone. Story actions stay reachable on short phones", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(card(page, "family")).toBeInViewport({ ratio: 1 });
+	await expect(page.locator("#guide")).toBeInViewport({ ratio: 1 });
+	for (const size of [
+		{ width: 320, height: 568 },
+		{ width: 844, height: 390 },
+	]) {
+		await page.setViewportSize(size);
+		await page.locator("#home").click();
+		await page.locator("#explore").click();
+		for (let i = 0; i < 5; i++) {
+			await expect(page.locator("#commitment")).toBeInViewport({ ratio: 1 });
+			await expect(page.locator("#act")).toBeInViewport({ ratio: 1 });
+			await expect(page.locator("#see-plan")).toBeInViewport({ ratio: 1 });
+			await page.locator("#act").click();
+		}
+		await page.keyboard.press("Escape");
+	}
+});
+test("A milestone preview returns to the matching plan without writing a journal entry", async ({
+	page,
+}) => {
+	await page.locator("#atlas").click();
+	await page.locator("#stops button").last().click();
+	await page.locator("#quarters button").first().click();
+	await expect(page.locator("#append")).toContainText("Oct");
+	await page.keyboard.press("Escape");
+	await expect(page.locator("#city")).toContainText("Santorini");
+	expect(
+		await page.evaluate(() => localStorage.getItem("next-watch.2027.note.9")),
+	).toBeNull();
+});
+test("The 3D map is optional when canvas is unavailable", async ({ page }) => {
+	await page.addInitScript(() => {
+		HTMLCanvasElement.prototype.getContext = () => null;
+	});
+	await page.reload();
+	await page.locator("#atlas").click();
+	await expect(page.locator("#map-help")).toContainText("3D view unavailable");
+	await page.locator("#stops button").last().click();
+	await expect(page.locator("#city")).toContainText("Santorini");
 });
