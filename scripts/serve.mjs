@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 const types = {
+	".mp3": "audio/mpeg",
 	".json": "application/json",
 	".html": "text/html; charset=utf-8",
 	".css": "text/css",
@@ -17,7 +18,7 @@ createServer(async (req, res) => {
 	const file = pathname === "/" ? "/index.html" : pathname;
 	try {
 		if (
-			!/^\/(?:art\/|fonts\/)?[\w-]+\.\w+$/.test(file) ||
+			!/^\/(?:art\/|fonts\/|worlds\/|score\/)?[\w-]+\.\w+$/.test(file) ||
 			!types[extname(file)]
 		)
 			throw Error();

@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validate } from "../scripts/validate.mjs";
 const template = readFileSync("dist/index.html", "utf8");
-test("Packaged board has required credit, companion and unique anchors", () =>
+test("Packaged board has game, companion and unique anchors", () =>
 	validate(template));
 for (const [from, to] of [
 	["https://drive.google.com", ""],
-	["https://VanguardAISystems.ai", "https://example.org"],
+	['id="launch"', 'id="missing"'],
 	["noopener noreferrer", "opener"],
-	["Powered by Vanguard AI Systems", ""],
+	["</footer>", "Powered by Vanguard AI Systems</footer>"],
 	['class="card"', ""],
 	['id="top"', 'id="story"'],
 	['href="#board"', 'href="#missing"'],

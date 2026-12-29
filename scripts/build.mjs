@@ -7,6 +7,7 @@ import {
 	readdirSync,
 } from "node:fs";
 import { join } from "node:path";
+import { build } from "esbuild";
 import { feature } from "topojson-client";
 import { validate } from "./validate.mjs";
 const fonts = [
@@ -27,10 +28,30 @@ const assets = [
 		(a) => `art/${a}.webp`,
 	),
 ];
-for (const path of ["dist/art", "dist/fonts"])
+const gameFiles = [
+	"game.css",
+	"play.js",
+	...["dc", "systems", "navy", "phd", "family"].map(
+		(name) => `worlds/${name}.webp`,
+	),
+	...[
+		"first-light",
+		"common-ground",
+		"the-watch",
+		"the-defense",
+		"one-more-stop",
+		"in-the-picture",
+	].map((name) => `score/${name}.mp3`),
+];
+for (const path of ["dist/art", "dist/fonts", "dist/worlds", "dist/score"])
 	mkdirSync(path, { recursive: true });
 for (const a of assets) copyFileSync(`src/${a}`, `dist/${a}`);
-const expected = new Set([...assets, "land.json", "atlas-LICENSE.txt"]);
+const expected = new Set([
+	...gameFiles,
+	...assets,
+	"land.json",
+	"atlas-LICENSE.txt",
+]);
 copyFileSync("node_modules/world-atlas/LICENSE", "dist/atlas-LICENSE.txt");
 
 // Sample the land polygons once at build time. Rows contain the latitude
@@ -77,8 +98,25 @@ for (const [name, pkg, family, weight] of fonts) {
 	expected.add(target);
 	expected.add(license);
 }
+for (const file of gameFiles) {
+	if (file.endsWith(".js")) continue;
+	copyFileSync(`src/${file}`, `dist/${file}`);
+}
+await build({
+	entryPoints: ["src/game/play.ts"],
+	target: "es2022",
+	format: "esm",
+	bundle: true,
+	outdir: "dist",
+	minify: true,
+	legalComments: "inline",
+});
+for (const f of gameFiles)
+	if (statSync(`dist/${f}`).size < 128)
+		throw Error(`Incomplete game asset ${f}`);
 validate(readFileSync("dist/index.html", "utf8"));
-let size = 0;
+let size = 0,
+	gameSize = 0;
 for (const file of readdirSync("dist", { recursive: true })) {
 	const info = statSync(join("dist", file));
 	if (info.isDirectory()) continue;
@@ -86,7 +124,11 @@ for (const file of readdirSync("dist", { recursive: true })) {
 		throw Error(
 			`Unrecognized release file ${file}. Build in an empty dist directory.`,
 		);
-	size += info.size;
+	if (gameFiles.includes(file.replaceAll("\\", "/"))) gameSize += info.size;
+	else size += info.size;
 }
 if (size > 2000000) throw Error("Over two megabyte budget");
-console.log(`Static edition built. ${size} bytes.`);
+if (gameSize > 3200000) throw Error("Over game budget");
+console.log(
+	`Static edition built. ${size} bytes plus ${gameSize} bytes for the game.`,
+);

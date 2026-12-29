@@ -173,10 +173,8 @@ test("Compare both art stages with the keyboard and check external destinations"
 		"aria-valuetext",
 		"0% family scene",
 	);
-	await expect(page.locator("footer a")).toHaveAttribute(
-		"href",
-		"https://VanguardAISystems.ai",
-	);
+	await expect(page.locator("footer")).not.toContainText(/powered by/i);
+	await expect(page.locator("footer a")).toHaveCount(0);
 	for (const a of await page.locator('a[target="_blank"]').all()) {
 		await expect(a).toHaveAttribute("aria-label", /new tab/);
 		await expect(a).toHaveAttribute("rel", "noopener noreferrer");

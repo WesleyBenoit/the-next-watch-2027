@@ -7,7 +7,6 @@ export function validate(markup) {
 	);
 	const expected = [
 		"https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk",
-		"https://VanguardAISystems.ai",
 	];
 	for (const url of expected) {
 		assert(
@@ -17,7 +16,14 @@ export function validate(markup) {
 			`Missing or incorrect external link to ${url}`,
 		);
 	}
-	assert(markup.includes(">Powered by Vanguard AI Systems "));
+	assert(
+		!/vanguardaisystems\.ai|powered by vanguard/i.test(markup),
+		"Unexpected vendor credit",
+	);
+	assert(
+		markup.includes('id="launch"') && markup.includes('src="play.js"'),
+		"Missing game",
+	);
 	assert.equal((markup.match(/class="card"/g) || []).length, 5);
 	for (const asset of [
 		"dc.webp",

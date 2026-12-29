@@ -1,0 +1,1091 @@
+/* The game is entered explicitly. The ordinary board and silent film stay available. */
+#launch {
+	gap: 11px;
+	padding-inline: 20px;
+	white-space: nowrap;
+}
+.stage.filming #launch {
+	display: none;
+}
+#explore {
+	font:
+		700 clamp(14px, 1.12vw, 20px) Space,
+		sans-serif;
+	white-space: nowrap;
+}
+#explore svg {
+	width: 16px;
+}
+#game-link {
+	color: #b7d4ea;
+}
+@media (max-width: 1200px) and (min-width: 701px) {
+	.hero {
+		max-width: 60vw;
+	}
+	#launch {
+		font-size: 14px;
+		padding-inline: 12px;
+		gap: 7px;
+	}
+	.actions {
+		gap: 16px;
+	}
+	#explore svg {
+		display: none;
+	}
+	#play {
+		font-size: 14px;
+	}
+}
+@media (max-width: 880px) and (min-width: 701px) {
+	.stage:not(.filming) .actions {
+		flex-wrap: wrap;
+		max-width: 377px;
+		row-gap: 6px;
+	}
+}
+@media (max-width: 700px) {
+	#launch {
+		padding-inline: 14px;
+		gap: 7px;
+		font-size: 14px;
+	}
+	.stage:not(.filming) .actions {
+		gap: 16px;
+	}
+	.stage:not(.filming) #play {
+		position: absolute;
+		top: 13px;
+		right: var(--edge);
+		font-size: 13px;
+		gap: 7px;
+		background: #02101fcf;
+		border: 1px solid #aec0de80;
+		border-radius: 30px;
+		padding: 0 12px;
+	}
+	.stage:not(.filming) #play .play-icon {
+		border: 0;
+		width: auto;
+		height: auto;
+		background: transparent;
+		backdrop-filter: none;
+	}
+	.stage:not(.filming) #play .play-icon svg {
+		width: 13px;
+	}
+	.stage[data-scene="family"]:not(.filming) #play {
+		left: var(--edge);
+		right: auto;
+		top: 4px;
+		font-size: 12px;
+		min-height: 37px;
+	}
+	.stage[data-scene="family"]:not(.filming) .controller {
+		top: 5px;
+	}
+	#explore {
+		gap: 5px;
+	}
+	#game-link {
+		display: none;
+	}
+}
+@media (max-width: 380px) {
+	#launch,
+	#explore {
+		font-size: 13px;
+	}
+	#explore svg {
+		display: none;
+	}
+	#launch {
+		padding-inline: 9px;
+	}
+	.stage:not(.filming) .actions {
+		gap: 12px;
+	}
+}
+#adventure {
+	width: 100%;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	border: 0;
+	border-radius: 0;
+	margin: 0;
+	background: #030b15;
+	color: #fff;
+	animation: none;
+}
+#horizon {
+	min-height: 100%;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	position: relative;
+	isolation: isolate;
+	--pad: clamp(25px, 5.6vw, 128px);
+	--tone: #8fe9ff;
+	padding: max(16px, env(safe-area-inset-top)) var(--pad)
+		max(14px, env(safe-area-inset-bottom));
+	font:
+		500 17px / 1.5 DM,
+		Arial,
+		sans-serif;
+}
+#theater,
+#memory-scene,
+#theater img,
+#weather,
+#horizon:before,
+#horizon:after {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+#memory-scene,
+#theater {
+	z-index: -3;
+}
+#theater img,
+#memory-scene {
+	object-fit: cover;
+	object-position: 65% 45%;
+}
+#horizon[data-place="family"] #memory-scene {
+	object-position: 86% 20%;
+}
+#horizon[data-place="navy"] #memory-scene,
+#horizon[data-place="phd"] #memory-scene {
+	object-position: 78% 16%;
+}
+#horizon:before,
+#horizon:after {
+	content: "";
+	z-index: -2;
+}
+#horizon:before {
+	background: linear-gradient(
+		90deg,
+		#010811fa,
+		#020c19e8 22%,
+		#030c19ba 37%,
+		#01112228 64%,
+		transparent 84%
+	);
+	transition: opacity 0.35s;
+}
+#horizon:after {
+	background: linear-gradient(
+		180deg,
+		#010812dd,
+		transparent 21%,
+		transparent 65%,
+		#020b16ec 100%
+	);
+}
+#horizon[data-phase="decision"]:before,
+#horizon[data-phase="end"]:before {
+	background: linear-gradient(
+		90deg,
+		#010915fb,
+		#020c19e6 26%,
+		#020b18b8 38%,
+		transparent 65%
+	);
+}
+.gamehead,
+.gamefoot,
+.gameprefs,
+#game-name,
+#chapters,
+#values,
+.songbar,
+.option-row,
+.ribbon,
+.echo-buttons,
+.data-row,
+.network {
+	display: flex;
+	align-items: center;
+}
+.gamehead,
+.gamefoot {
+	justify-content: space-between;
+	position: relative;
+	gap: 14px;
+}
+.gamehead {
+	border-bottom: 1px solid #e2f2ff38;
+	padding-bottom: 16px;
+}
+#game-name {
+	gap: 12px;
+	font:
+		700 clamp(17px, 1.45vw, 28px) Space,
+		sans-serif;
+	letter-spacing: -0.045em;
+}
+#game-name svg {
+	color: var(--tone);
+}
+#chapters {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	gap: clamp(12px, 2vw, 40px);
+}
+#chapters:before {
+	content: "";
+	height: 1px;
+	background: #c6eafa50;
+	position: absolute;
+	left: 10px;
+	right: 10px;
+	z-index: -1;
+}
+#chapters span {
+	border: 1px solid #658199;
+	color: #cbdbe9;
+	border-radius: 100%;
+	height: 29px;
+	width: 29px;
+	display: grid;
+	place-items: center;
+	background: #061423;
+	font:
+		600 13px Space,
+		sans-serif;
+}
+#chapters .now,
+#chapters .past {
+	border-color: var(--tone);
+	color: var(--tone);
+}
+#chapters .now {
+	background: var(--tone);
+	color: #001120;
+	box-shadow: 0 0 15px #73e2ff47;
+}
+.gameprefs {
+	gap: 10px;
+}
+.gameprefs button,
+#in-scene {
+	color: white;
+	padding: 0 12px;
+	border: 1px solid #c6e6ff63;
+	backdrop-filter: blur(12px);
+	background: #031225a8;
+	min-width: 44px;
+	border-radius: 24px;
+	font-size: 14px;
+}
+.gameprefs button:hover,
+#in-scene:hover {
+	border-color: var(--tone);
+	color: var(--tone);
+}
+#music[aria-pressed="true"] svg {
+	color: var(--tone);
+}
+#music[aria-pressed="false"] svg {
+	opacity: 0.65;
+}
+#music span {
+	padding-right: 4px;
+}
+.playfield {
+	align-self: center;
+	min-width: 0;
+	padding-block: clamp(25px, 5vh, 77px);
+}
+.console {
+	width: min(39vw, 590px);
+	outline: 0;
+	text-shadow: 0 1px 6px #020a16b8;
+	position: relative;
+}
+#zone,
+.kicker,
+#horizon .scan small,
+.songbar {
+	font:
+		700 clamp(12px, 0.9vw, 17px) / 1.4 Space,
+		sans-serif;
+	letter-spacing: 0.155em;
+	text-transform: uppercase;
+	color: var(--tone);
+}
+#zone {
+	white-space: pre-wrap;
+}
+#level,
+#break-screen h2 {
+	font:
+		700 clamp(38px, 4.3vw, 82px) / 1.01 Space,
+		sans-serif;
+	letter-spacing: -0.06em;
+	text-wrap: balance;
+	margin: 15px 0 20px;
+}
+#mission,
+#break-screen p:not(.kicker) {
+	font:
+		400 clamp(16px, 1.28vw, 24px) / 1.5 DM,
+		sans-serif;
+	text-wrap: pretty;
+	max-width: 44ch;
+	color: #e1edfa;
+}
+#horizon[data-phase="end"] #mission {
+	font:
+		italic clamp(19px, 1.72vw, 29px) / 1.49 Georgia,
+		serif;
+}
+#puzzle {
+	margin-top: clamp(22px, 3.3vh, 48px);
+	width: min(100%, 460px);
+}
+#feedback {
+	min-height: 1.4em;
+	font:
+		500 clamp(14px, 1.05vw, 18px) / 1.4 Space,
+		sans-serif;
+	color: #d1e7fa;
+	text-wrap: pretty;
+	margin-top: 14px;
+}
+#feedback:empty {
+	display: none;
+}
+#horizon[data-phase="play"] .mini-meter {
+	background: #d2ebff44;
+	width: 100px;
+	height: 2px;
+	margin: 18px 0;
+}
+.mini-meter:before {
+	content: "";
+	display: block;
+	background: var(--tone);
+	width: var(--done, 0%);
+	height: 100%;
+	transition: width 0.3s;
+}
+#horizon button {
+	touch-action: manipulation;
+}
+#in-scene {
+	position: absolute;
+	top: 59%;
+	left: 71%;
+	padding: 6px 15px 6px 7px;
+}
+#in-scene span {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	border: 1px solid var(--tone);
+	color: var(--tone);
+	box-shadow: 0 0 14px #fff5;
+	font-size: 22px;
+	font-weight: 400;
+}
+#horizon.looking:before {
+	opacity: 0.15;
+}
+#horizon.looking .console {
+	visibility: hidden;
+}
+#thought {
+	position: absolute;
+	bottom: 17%;
+	left: var(--pad);
+	max-width: min(530px, 47vw);
+	background: #010b19c9;
+	backdrop-filter: blur(12px);
+	border-left: 3px solid var(--tone);
+	padding: 22px 27px;
+	font:
+		italic 23px / 1.43 Georgia,
+		serif;
+}
+#puzzle button {
+	min-height: 50px;
+	border: 1px solid #afc8df80;
+	color: white;
+	background: #081729c7;
+	border-radius: 10px;
+	padding: 10px 16px;
+	font:
+		600 16px / 1.2 Space,
+		sans-serif;
+	transition:
+		background 0.18s,
+		border-color 0.18s;
+	cursor: pointer;
+}
+#puzzle button:hover {
+	border-color: var(--tone);
+	background: #16314a;
+}
+#puzzle .major,
+#resume-game {
+	color: #001222;
+	background: var(--tone);
+	border-color: transparent;
+}
+#puzzle .major:hover,
+#resume-game:hover {
+	background: #ddfaff;
+	color: #02111e;
+}
+#puzzle .quiet {
+	border: 0;
+	background: none;
+	color: var(--tone);
+	font-size: 14px;
+	padding: 0;
+	min-height: 44px;
+}
+#puzzle .pick {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+	text-align: left;
+	gap: 12px;
+	min-height: 65px;
+	margin: 11px 0;
+}
+#puzzle .pick small {
+	color: var(--tone);
+	white-space: nowrap;
+	font-size: 13px;
+}
+.option-row {
+	gap: 12px;
+	align-items: stretch;
+}
+.option-row button {
+	flex: 1;
+}
+#puzzle .invest,
+.earned-note {
+	color: var(--tone);
+	font:
+		600 17px / 1.4 Space,
+		sans-serif;
+}
+.scan {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 6px 16px;
+	margin-bottom: 20px;
+	padding: 18px 20px;
+	border-radius: 12px;
+	border: 1px solid #a8cae550;
+	background: linear-gradient(120deg, #132d47c2, #102035cc);
+	backdrop-filter: blur(8px);
+}
+.scan strong {
+	font:
+		600 clamp(16px, 1.4vw, 22px) / 1.3 Space,
+		sans-serif;
+	grid-column: 1;
+}
+.scan span {
+	grid-row: 1 / 3;
+	grid-column: 2;
+	color: var(--tone);
+	font:
+		600 clamp(32px, 3.1vw, 48px) / 1 Space,
+		sans-serif;
+	letter-spacing: -0.045em;
+}
+.confidence {
+	height: 5px;
+	border-radius: 4px;
+	width: 100%;
+	grid-column: 1 / -1;
+	margin: 11px 0 3px;
+	background: linear-gradient(
+		to right,
+		var(--tone) var(--confidence),
+		#698499 var(--confidence)
+	);
+	position: relative;
+}
+.confidence:before {
+	content: "";
+	position: absolute;
+	height: 16px;
+	width: 2px;
+	background: white;
+	top: -6px;
+	left: 90%;
+}
+.network {
+	gap: 10px;
+	width: max-content;
+}
+.network strong {
+	color: var(--tone);
+	align-self: flex-start;
+	position: relative;
+	top: 1.1em;
+}
+.network strong:last-child {
+	align-self: flex-end;
+	top: -1.1em;
+}
+.net,
+.streets {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 5px;
+}
+#puzzle .net button {
+	padding: 0;
+	width: clamp(60px, 5.6vw, 80px);
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 9px;
+}
+.net svg {
+	width: 100%;
+	height: 100%;
+	stroke: #92acc3;
+	fill: none;
+	stroke-width: 4;
+	transform: rotate(var(--angle));
+}
+#puzzle .net .linked {
+	background: #15463e;
+}
+.net .linked svg {
+	stroke: var(--tone);
+}
+#puzzle .net .needed {
+	border: 2px dashed white;
+}
+.echo-buttons {
+	gap: 12px;
+}
+#puzzle .echo-buttons button {
+	flex: 1;
+	flex-direction: column;
+	min-height: 90px;
+	gap: 10px;
+}
+.echo-buttons svg {
+	color: var(--tone);
+}
+.ribbon {
+	justify-content: space-between;
+	gap: 6px;
+	margin: 8px 0 16px;
+}
+.ribbon span {
+	font:
+		700 15px Space,
+		sans-serif;
+	color: var(--tone);
+}
+.ribbon span:not(:last-child):after {
+	content: " →";
+	margin-left: 12px;
+	color: #dfefff;
+}
+.ribbon .heard {
+	text-decoration: line-through;
+	color: white;
+}
+.graph {
+	background:
+		repeating-linear-gradient(0deg, #7f90ba30 0 1px, transparent 1px 18px),
+		#141f365e;
+	color: var(--tone);
+}
+.graph svg {
+	display: block;
+	width: 100%;
+	max-height: 114px;
+}
+.data-row {
+	justify-content: space-between;
+	font-size: 15px;
+	margin-top: 6px;
+}
+.data-row strong {
+	color: var(--tone);
+}
+#puzzle input[type="range"] {
+	width: 100%;
+	accent-color: var(--tone);
+	margin: 2px 0 12px;
+}
+.streets {
+	max-width: 245px;
+}
+#puzzle .streets button {
+	font-size: 18px;
+	min-height: 52px;
+	padding: 0;
+	border-color: #7794a7;
+}
+#puzzle .streets .near {
+	border: 2px dashed var(--tone);
+	color: var(--tone);
+}
+#puzzle .streets .visited {
+	background: var(--tone);
+	color: #001120;
+}
+.gamefoot {
+	border-top: 1px solid #b2def04d;
+	padding: 18px 0 7px;
+	align-self: end;
+}
+#values {
+	gap: clamp(12px, 2.6vw, 60px);
+	color: #d1e3f7;
+	font:
+		500 clamp(14px, 1.15vw, 21px) Space,
+		sans-serif;
+}
+#values b {
+	margin-left: 5px;
+	color: white;
+	font-variant-numeric: tabular-nums;
+}
+#values .earned b {
+	color: var(--tone);
+}
+.songbar {
+	color: var(--tone);
+	gap: 3px;
+	height: 28px;
+}
+.songbar span {
+	margin-left: 9px;
+}
+.songbar i {
+	width: 2px;
+	height: 11px;
+	background: currentColor;
+}
+#horizon[data-audio="on"] .songbar i {
+	animation: signal 0.6s ease-in-out infinite alternate;
+}
+.songbar i:nth-child(2) {
+	animation-delay: -0.36s;
+}
+.songbar i:nth-child(3) {
+	animation-delay: -0.15s;
+}
+.songbar i:nth-child(4) {
+	animation-delay: -0.56s;
+}
+@keyframes signal {
+	0% {
+		transform: scaleY(0.38);
+	}
+	100% {
+		transform: scaleY(1.7);
+	}
+}
+#break-screen {
+	position: fixed;
+	inset: 0;
+	z-index: 6;
+	background: #040b16e8;
+	backdrop-filter: blur(12px);
+	display: grid;
+	place-items: center;
+	padding: 22px;
+	overflow: auto;
+}
+#break-screen > div {
+	max-width: 510px;
+}
+#break-screen p {
+	margin: 12px 0;
+}
+#break-screen button {
+	margin: 14px 18px 0 0;
+	font-size: 16px;
+}
+#break-screen button:last-child {
+	margin-right: 0;
+}
+#horizon[data-phase="play"] #level,
+#thought,
+#puzzle .pick,
+.scan {
+	animation: arrive 0.37s ease-out;
+}
+@media (max-width: 1000px) {
+	#horizon {
+		--pad: 4.5vw;
+	}
+	.console {
+		width: 46vw;
+	}
+	#chapters {
+		gap: 10px;
+	}
+	#chapters span {
+		width: 24px;
+		height: 24px;
+		font-size: 12px;
+	}
+	#music span {
+		display: none;
+	}
+	#horizon:before,
+	#horizon[data-phase]:before {
+		background: linear-gradient(
+			90deg,
+			#010914f5,
+			#010914ce 41%,
+			#01122447 64%,
+			transparent 83%
+		);
+	}
+	#thought {
+		font-size: 19px;
+	}
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 530px) {
+	#horizon {
+		--pad: 5.1vw;
+		padding-top: max(9px, env(safe-area-inset-top));
+		padding-bottom: max(8px, env(safe-area-inset-bottom));
+		display: flex;
+		flex-direction: column;
+		background: #040c17;
+	}
+	.gamehead {
+		padding-bottom: 8px;
+		gap: 6px;
+	}
+	#game-name {
+		font-size: 16px;
+		gap: 7px;
+	}
+	#game-name svg {
+		width: 19px;
+	}
+	.gameprefs {
+		gap: 4px;
+	}
+	.gameprefs button {
+		padding: 0;
+		min-width: 42px;
+		border-color: #9dc1dd70;
+	}
+	#chapters {
+		top: calc(100% + 12px);
+		left: 0;
+		transform: none;
+		gap: 7px;
+	}
+	#chapters span {
+		width: 22px;
+		height: 22px;
+		font-size: 11px;
+	}
+	#theater,
+	#memory-scene {
+		height: clamp(245px, 42svh, 400px);
+		top: 55px;
+	}
+	#memory-scene {
+		object-position: 88% 15%;
+	}
+	#horizon[data-place="family"] #memory-scene {
+		object-position: 98% 0;
+	}
+	#theater img {
+		object-position: 71% center;
+	}
+	#horizon[data-place="navy"] #theater img {
+		object-position: 99% center;
+	}
+	#horizon #memory-scene {
+		height: clamp(228px, 37svh, 385px);
+	}
+	#horizon:before,
+	#horizon[data-phase]:before {
+		background: linear-gradient(
+			180deg,
+			#030b17 2%,
+			#02081570 17%,
+			transparent 47%,
+			#040c1740 59%,
+			#040c17 99%
+		);
+		height: clamp(245px, 42svh, 400px);
+		top: 55px;
+	}
+	#horizon[data-phase="decision"]:before,
+	#horizon[data-phase="end"]:before {
+		height: clamp(228px, 37svh, 385px);
+	}
+	#horizon:after {
+		display: none;
+	}
+	#in-scene {
+		top: 72px;
+		left: auto;
+		right: var(--pad);
+		min-height: 40px;
+		font-size: 12px;
+		padding: 4px 10px 4px 5px;
+		gap: 6px;
+	}
+	#in-scene span {
+		width: 27px;
+		height: 27px;
+		font-size: 20px;
+	}
+	#thought {
+		bottom: auto;
+		top: calc(38svh + 42px);
+		max-width: 90vw;
+		left: var(--pad);
+		padding: 15px 18px;
+		font-size: 19px;
+	}
+	#horizon.looking:before {
+		opacity: 0.7;
+	}
+	.playfield {
+		width: 100%;
+		padding: clamp(177px, 30svh, 288px) 0 14px;
+		flex: 1;
+		display: flex;
+		align-items: center;
+	}
+	#horizon:not([data-phase="play"]) .playfield {
+		padding-top: clamp(168px, 28svh, 256px);
+	}
+	.console {
+		width: 100%;
+		max-width: 480px;
+		margin: 0 auto;
+	}
+	#zone,
+	.kicker {
+		font-size: 11px;
+		letter-spacing: 0.105em;
+	}
+	#horizon[data-phase="play"] .mini-meter {
+		margin: 9px 0;
+	}
+	#level,
+	#break-screen h2 {
+		font-size: clamp(30px, 8.8vw, 42px);
+		margin: 9px 0 11px;
+	}
+	#mission,
+	#break-screen p:not(.kicker) {
+		font-size: 15px;
+		line-height: 1.43;
+	}
+	#puzzle {
+		margin-top: 16px;
+	}
+	#feedback {
+		font-size: 13px;
+		margin-top: 10px;
+	}
+	#puzzle .pick {
+		min-height: 54px;
+		margin: 8px 0;
+	}
+	#puzzle button {
+		font-size: 14px;
+		padding: 10px;
+	}
+	#puzzle .earned-note,
+	#puzzle .invest {
+		font-size: 15px;
+	}
+	.gamefoot {
+		width: 100%;
+		align-self: auto;
+		flex-wrap: wrap;
+		padding: 12px 0 3px;
+		gap: 7px;
+	}
+	#values {
+		width: 100%;
+		justify-content: space-between;
+		gap: 6px;
+		font-size: clamp(12px, 3.5vw, 15px);
+	}
+	#values b {
+		margin-left: 2px;
+	}
+	.songbar {
+		font-size: 10px;
+		height: 20px;
+	}
+	.scan {
+		padding: 13px;
+		margin-bottom: 12px;
+	}
+	#horizon .scan small {
+		font-size: 10px;
+	}
+	#puzzle .streets button {
+		min-height: 44px;
+	}
+	.graph svg {
+		max-height: 78px;
+	}
+	#puzzle input[type="range"] {
+		margin-bottom: 6px;
+	}
+	#puzzle .echo-buttons button {
+		min-height: 77px;
+	}
+	.echo-buttons {
+		gap: 6px;
+	}
+}
+@media (max-height: 585px) and (min-width: 531px) and (orientation: landscape) {
+	#horizon {
+		--pad: 4vw;
+		padding-top: 7px;
+	}
+	.console {
+		width: 55vw;
+	}
+	#level {
+		font-size: 32px;
+		margin: 8px 0;
+	}
+	#mission {
+		font-size: 14px;
+	}
+	#chapters {
+		display: none;
+	}
+	.gamehead,
+	.gamefoot {
+		padding-block: 4px;
+	}
+	.playfield {
+		padding: 15px 0;
+	}
+	#puzzle {
+		margin-top: 10px;
+	}
+	#in-scene {
+		left: auto;
+		right: 5vw;
+	}
+	#feedback {
+		font-size: 13px;
+	}
+	.scan {
+		padding: 10px;
+		margin-bottom: 10px;
+	}
+	#break-screen > div {
+		padding-block: 8px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	#horizon * {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+#puzzle .revisit {
+	margin: 16px 0;
+	width: 100%;
+	color: var(--tone);
+	justify-content: space-between;
+}
+#puzzle .revisit:after {
+	content: "↺";
+	font-size: 22px;
+}
+#horizon[data-phase="reel"] #mission {
+	font:
+		italic clamp(20px, 1.9vw, 30px) / 1.44 Georgia,
+		serif;
+}
+@media (min-width: 701px) {
+	#horizon[data-place="family"] #memory-scene {
+		object-position: 65% 20%;
+		max-height: 55vw;
+		top: 50%;
+		transform: translateY(-50%);
+		mask-image: linear-gradient(
+			180deg,
+			transparent,
+			#000 9%,
+			#000 88%,
+			transparent
+		);
+	}
+	#horizon[data-place="family"]:not([data-phase="play"]) .console {
+		width: 35vw;
+	}
+	#horizon[data-place="family"] #mission {
+		max-width: 35ch;
+	}
+	#horizon[data-place="family"]:not([data-phase="play"]):before {
+		background: linear-gradient(
+			90deg,
+			#020816f7,
+			#021021e3 24%,
+			#020d1b9c 39%,
+			transparent 53%
+		);
+	}
+}
+@media (min-width: 701px) and (max-aspect-ratio: 3 / 2) {
+	#horizon[data-place="family"] #memory-scene {
+		object-fit: contain;
+		object-position: 100% 13%;
+		mask-image: linear-gradient(
+			180deg,
+			transparent,
+			#000 15%,
+			#000 65%,
+			transparent 88%
+		);
+	}
+	#horizon[data-place="family"]:not([data-phase="play"]) .console {
+		width: 40vw;
+	}
+}
+@media (max-width: 700px) {
+	.stage:not(.filming):is([data-scene="navy"], [data-scene="phd"]) #play {
+		right: auto;
+		left: calc(var(--edge) + 98px);
+	}
+	#puzzle .revisit {
+		margin: 10px 0;
+	}
+}
+@media (max-width: 370px) {
+	#explore {
+		font-size: 12px;
+	}
+	.stage:not(.filming) .actions {
+		column-gap: 8px;
+	}
+}

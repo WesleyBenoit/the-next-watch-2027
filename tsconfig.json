@@ -11,9 +11,12 @@
     ],
     "types": [],
     "strict": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler"
   },
   "include": [
-    "src/app.js"
+    "src/app.js",
+    "src/game/*.ts"
   ]
 }

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "lint": "biome lint src/app.js src/globe.js src/plans.js scripts tests playwright.config.js && node --check src/app.js && node --check src/globe.js",
+    "lint": "biome lint src/app.js src/globe.js src/plans.js src/game scripts tests playwright.config.js && node --check src/app.js && node --check src/globe.js",
     "typecheck": "tsc -p tsconfig.json",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs && playwright test",
@@ -17,6 +17,7 @@
     "@fontsource/dm-sans": "6.0.1",
     "@fontsource/orbitron": "6.0.0",
     "@playwright/test": "1.66.1",
+    "esbuild": "0.25.10",
     "topojson-client": "3.1.0",
     "typescript": "6.0.3",
     "world-atlas": "2.0.2"

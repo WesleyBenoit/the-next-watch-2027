@@ -310,6 +310,12 @@ function play() {
 	advance();
 }
 el("play").onclick = play;
+for (const id of ["launch", "game-link"]) {
+	el(id).addEventListener("click", () => {
+		stopPlay();
+		if (swapping) swapMode(false);
+	});
+}
 el("replay").onclick = () => {
 	summary.close();
 	play();
