@@ -13,7 +13,7 @@ for (const [from, to] of [
 	['class="card"', ""],
 	['id="top"', 'id="story"'],
 	['href="#board"', 'href="#missing"'],
-	["art/wake.webp", ""],
+	["art/dc.webp", ""],
 ]) {
 	test(`Reject a broken ${from}`, () => {
 		const changed = template.replaceAll(from, to);

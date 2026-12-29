@@ -1,4 +1,4 @@
-// Each postcard contains its own text so moving it also moves its story.
+// Story content lives beside its matching card and moves with it.
 /** @param {string} id */
 function el(id) {
 	const node = document.getElementById(id);
@@ -14,180 +14,236 @@ const pieces = Array.from(
 	document.querySelectorAll(".piece"),
 	(n) => /** @type {HTMLElement} */ (n),
 );
+
 const deck = pieces.map((piece) => {
 	const card = /** @type {HTMLButtonElement} */ (piece.querySelector("button"));
-	const photo = /** @type {HTMLElement} */ (piece.querySelector(".photo"));
 	const fragment = /** @type {HTMLTemplateElement} */ (
 		piece.querySelector("template")
 	).content;
 	/** @param {string} cls */
-	const copy = (cls) => fragment.querySelector(`.${cls}`)?.textContent || "";
+	const read = (cls) => fragment.querySelector(`.${cls}`)?.textContent || "";
+	const name = card.querySelector(".label")?.textContent || "";
+	const slug = piece.dataset.id || "";
+	const frame = /** @type {HTMLImageElement} */ (el(`frame-${slug}`));
 	return {
+		name,
+		slug,
+		frame,
 		piece,
 		card,
-		photo,
-		name: card.querySelector(".cardline span:nth-child(2)")?.textContent || "",
-		promise: copy("promise"),
-		letter: copy("letter"),
-		original: copy("original"),
-		action: copy("act"),
-		result: copy("result"),
-		goal: copy("goal"),
-		place: copy("place"),
-		before: photo.getAttribute("aria-label") || "",
-		after: fragment.querySelector(".original")?.getAttribute("data-alt") || "",
+		first: read("first"),
+		second: read("second"),
+		place: read("station"),
+		headline: read("lead"),
+		story: read("prose"),
+		goal: read("step"),
+		letter: read("letter"),
+		promise: read("promise"),
+		alt: read("desc"),
 	};
 });
-const base = deck.map((_, index) => index);
+const base = deck.map((_, i) => i);
 let order = [...base];
-const done = new Set();
 const guide = el("guide");
 const intro = guide.textContent;
 const scene = dialog("scene");
 const summary = dialog("journey");
 const log = dialog("log");
-let active = 0;
-let swapping = false;
-let picked = -1;
-function draw() {
-	const area = sea.getBoundingClientRect();
-	const pts = order.map((id) => {
-		const box = deck[id].card.getBoundingClientRect();
-		return {
-			x: box.x - area.x + box.width / 2,
-			y: box.y - area.y + box.height / 2,
-		};
-	});
-	let line = `M -4 ${area.height * 0.55}`;
-	let x0 = 0,
-		y0 = area.height * 0.55;
-	for (const { x, y } of pts) {
-		const mid = (x0 + x) / 2;
-		line += ` C ${mid} ${y0 - 18} ${mid} ${y + 18} ${x} ${y}`;
-		x0 = x;
-		y0 = y;
-	}
-	line += ` Q ${x0 + 36} ${y0 - 8} ${area.width + 8} ${area.height * 0.5}`;
-	for (const id of ["underway", "sailed"]) el(id).setAttribute("d", line);
+const board = dialog("storyboard");
+const stage = el("stage");
+const photo = /** @type {HTMLImageElement} */ (el("photo"));
+const home = {
+	first: "Horizon",
+	second: "2027",
+	place: el("location").textContent,
+	headline: el("story").textContent,
+	slug: "home",
+};
+let active = -1,
+	swapping = false,
+	picked = -1;
+let timer = 0;
+const interval = 9000;
+function stopPlay() {
+	window.clearTimeout(timer);
+	timer = 0;
+	el("playText").textContent =
+		active === -1 ? "Play journey" : "Play from here";
+	el("play").classList.remove("playing");
 }
 function renderDeck() {
 	for (const [index, id] of order.entries()) {
-		const { piece, card, photo, before, after } = deck[id];
-		const shown = done.has(id);
-		if (sea.children[index + 1] !== piece)
-			sea.insertBefore(piece, sea.children[index + 1] || null);
-		piece.classList.toggle("revealed", shown);
+		const { piece, card } = deck[id];
+		if (sea.children[index] !== piece)
+			sea.insertBefore(piece, sea.children[index] || null);
+		const num = card.querySelector(".number");
+		if (num) num.textContent = `0${index + 1}`;
 		card.setAttribute(
-			"aria-description",
-			(swapping ? "Select for swap. " : "Open story. ") +
-				(shown ? after : before),
+			"aria-pressed",
+			String(swapping ? picked === id : id === active),
 		);
-		photo.setAttribute("aria-label", shown ? after : before);
-		const n = card.querySelector(".number");
-		if (n) n.textContent = shown ? "✓" : `0${index + 1}`;
+		card.classList.toggle("selected", swapping && picked === id);
 	}
-	el("count").textContent = `${done.size} of 4 stories revealed`;
-	const summaryLabel = el("summary").firstChild;
-	if (summaryLabel)
-		summaryLabel.nodeValue =
-			done.size === 4 ? "Read my postcard " : "Follow my route ";
-	draw();
+	const pos = order.indexOf(active) + 1;
+	el("current").textContent = `0${pos}`;
+	el("elapsed").style.width = `${pos * 20}%`;
 }
-/** @param {boolean} on */
-function swapMode(on) {
+/** @param {boolean} enabled */
+function swapMode(enabled) {
 	picked = -1;
-	swapping = on;
-	el("swap").setAttribute("aria-pressed", String(on));
-	guide.textContent = on
-		? "Choose two postcards to exchange their places."
-		: intro;
-	for (const item of deck) item.card.classList.remove("selected");
+	swapping = enabled;
+	el("swap").setAttribute("aria-pressed", String(enabled));
+	el("swap")
+		.querySelector("span")
+		?.replaceChildren(enabled ? "Cancel" : "Arrange");
+	guide.textContent = enabled ? "Select two cards to swap." : intro;
 	renderDeck();
 }
 /** @param {number} a @param {number} b */
 function exchange(a, b) {
-	const i = order.indexOf(a),
-		j = order.indexOf(b);
-	[order[i], order[j]] = [b, a];
+	const ai = order.indexOf(a),
+		bi = order.indexOf(b);
+	[order[ai], order[bi]] = [b, a];
 	swapMode(false);
-	guide.textContent = `${deck[a].name} and ${deck[b].name} switched places. ${done.size === 4 ? "Your postcard has changed." : "Open all four to write your postcard."}`;
+	guide.textContent = `${deck[order[0]].name} leads your board.`;
 	deck[a].card.focus({ preventScroll: true });
 }
-el("swap").onclick = () => swapMode(!swapping);
-el("reset").onclick = () => {
-	order = [...base];
-	done.clear();
-	swapMode(false);
-	guide.textContent = "Original route restored. Your journal is unchanged.";
+el("swap").onclick = () => {
+	stopPlay();
+	swapMode(!swapping);
 };
+el("reset").onclick = () => {
+	stopPlay();
+	order = [...base];
+	swapMode(false);
+	guide.textContent = "Order restored. Your notes are unchanged.";
+};
+const copy = /** @type {HTMLElement} */ (document.querySelector(".copy"));
+/** @param {number} id */
+function display(id) {
+	active = id;
+	const item = deck[id] || home;
+	stage.dataset.scene = item.slug;
+	stage.setAttribute("aria-description", (deck[id] ?? deck[0]).alt);
+	scheduleSky();
+	deck.forEach((d, i) => {
+		d.frame.classList.toggle("visible", i === Math.max(id, 0));
+	});
+	el("line1").textContent = item.first;
+	el("line2").textContent = item.second;
+	el("location").textContent = item.place;
+	el("story").textContent = item.headline;
+	el("overview").setAttribute("aria-pressed", String(id === -1));
+	el("explore")
+		.querySelector("span")
+		?.replaceChildren(id === -1 ? "Explore my vision" : "My first step");
+	el("playText").textContent = timer
+		? "Pause journey"
+		: id === -1
+			? "Play journey"
+			: "Play from here";
+	copy.classList.remove("appear");
+	void copy.offsetWidth;
+	copy.classList.add("appear");
+	if (swapping) swapMode(false);
+	renderDeck();
+}
+/** @param {number} id */
+function choose(id) {
+	stopPlay();
+	display(id);
+	if (window.scrollY > 10)
+		window.scrollTo({
+			top: 0,
+			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+				? "instant"
+				: "smooth",
+		});
+}
 function showSummary() {
+	stopPlay();
 	const strip = el("route");
 	strip.replaceChildren();
 	for (const id of order) {
-		const photo = document.createElement("span");
-		photo.className = `photo p${id} later`;
-		photo.setAttribute("role", "img");
-		photo.setAttribute("aria-label", deck[id].after);
-		strip.append(photo);
+		const img = document.createElement("img");
+		img.src = deck[id].frame.src;
+		img.alt = deck[id].alt;
+		strip.append(img);
 	}
 	el("final-note").textContent = order.map((id) => deck[id].letter).join(" ");
 	el("promise").textContent = deck[order[0]].promise;
 	summary.showModal();
 }
-el("print").onclick = () => window.print();
-function nextStop() {
-	const at = order.indexOf(active);
-	const sequence = order.slice(at + 1).concat(order.slice(0, at));
-	return sequence.find((id) => !done.has(id));
+function play() {
+	el("play").classList.add("playing");
+	el("playText").textContent = "Pause journey";
+	timer = window.setTimeout(() => {
+		const next = order[order.indexOf(active) + 1];
+		if (next === undefined) {
+			showSummary();
+			return;
+		}
+		display(next);
+		play();
+	}, interval);
 }
-/** @param {boolean} revealed */
-function renderScene(revealed) {
-	const item = deck[active];
-	const art = el("illustration");
-	art.className = `photo p${active}${revealed ? " later" : ""}`;
-	art.setAttribute("aria-label", revealed ? item.after : item.before);
-	el("location").textContent =
-		`${item.place}   /   ${revealed ? "After" : "Before"}`;
-	el("story-title").textContent = `${item.name}.`;
-	el("story").textContent = revealed ? item.result : item.original;
-	el("commitment").textContent = revealed ? item.goal : "";
-	button("back").hidden = !revealed;
-	const next = nextStop();
-	el("act").textContent =
-		`${revealed ? (next === undefined ? "Read my postcard" : `Next · ${deck[next].place}`) : item.action}  →`;
-	scene.scrollTop = 0;
-}
-/** @param {number} id */
-function openScene(id) {
-	active = id;
-	renderScene(done.has(id));
-	if (!scene.open) scene.showModal();
-	button("act").focus({ preventScroll: true });
-}
-el("act").onclick = () => {
-	if (!done.has(active)) {
-		done.add(active);
-		renderDeck();
-		renderScene(true);
+el("play").onclick = () => {
+	if (timer) {
+		stopPlay();
 		return;
 	}
-	const next = nextStop();
+	if (swapping) swapMode(false);
+	if (active < 0) display(order[0]);
+	play();
+};
+document.addEventListener("visibilitychange", () => {
+	if (document.hidden) stopPlay();
+});
+el("home").onclick = el("overview").onclick = () => choose(-1);
+el("summary").onclick = () => {
+	if (swapping) swapMode(false);
+	showSummary();
+};
+el("reorder").onclick = () => {
+	summary.close();
+	swapMode(true);
+	el("swap").focus();
+};
+el("print").onclick = () => window.print();
+el("next").onclick = () =>
+	choose(order[(order.indexOf(active) + 1) % order.length]);
+el("prev").onclick = () =>
+	choose(
+		order[Math.max(0, order.indexOf(active)) - 1] ?? order[order.length - 1],
+	);
+/** @param {number} id */
+function openScene(id) {
+	stopPlay();
+	display(id);
+	const item = deck[id];
+	photo.src = item.frame.src;
+	photo.alt = item.alt;
+	el("where").textContent = `2027 goal · ${item.place}`;
+	el("aspiration").textContent = item.headline;
+	el("story-title").textContent = item.name;
+	el("detail").textContent = item.story;
+	el("commitment").textContent = item.goal;
+	const next = order[order.indexOf(id) + 1];
+	el("act")
+		.querySelector("span")
+		?.replaceChildren(
+			next === undefined ? "Read my future letter" : "Next vision",
+		);
+	if (!scene.open) scene.showModal();
+	scene.scrollTop = 0;
+}
+el("explore").onclick = () => openScene(active < 0 ? order[0] : active);
+el("act").onclick = () => {
+	const next = order[order.indexOf(active) + 1];
 	if (next === undefined) {
 		scene.close();
 		showSummary();
 	} else openScene(next);
-};
-el("back").onclick = () => {
-	done.delete(active);
-	renderDeck();
-	renderScene(false);
-	button("act").focus({ preventScroll: true });
-};
-el("summary").onclick = () => {
-	if (swapping) swapMode(false);
-	const first = order.find((id) => !done.has(id));
-	if (first === undefined) showSummary();
-	else openScene(first);
 };
 for (const [id, { piece, card, name }] of deck.entries()) {
 	let x = 0,
@@ -225,6 +281,7 @@ for (const [id, { piece, card, name }] of deck.entries()) {
 		const dx = e.clientX - x,
 			dy = e.clientY - y;
 		if (!moving && Math.hypot(dx, dy) < 7) return;
+		if (!moving) stopPlay();
 		moving = true;
 		piece.classList.add("moving");
 		card.style.translate = `${dx}px ${dy}px`;
@@ -232,7 +289,6 @@ for (const [id, { piece, card, name }] of deck.entries()) {
 		deck.forEach((d, n) => {
 			d.piece.classList.toggle("drop", hit === n && n !== id);
 		});
-		draw();
 	};
 	/** @param {PointerEvent} e */
 	function finish(e) {
@@ -246,7 +302,6 @@ for (const [id, { piece, card, name }] of deck.entries()) {
 		for (const d of deck) d.piece.classList.remove("drop");
 		card.style.translate = "";
 		if (e.type === "pointerup" && hit >= 0 && hit !== id) exchange(id, hit);
-		else draw();
 	}
 	card.onpointerup = finish;
 	card.onpointercancel = finish;
@@ -257,7 +312,7 @@ for (const [id, { piece, card, name }] of deck.entries()) {
 			return;
 		}
 		if (!swapping) {
-			openScene(id);
+			choose(id);
 			return;
 		}
 		if (picked === id) {
@@ -270,14 +325,32 @@ for (const [id, { piece, card, name }] of deck.entries()) {
 			return;
 		}
 		picked = id;
-		card.classList.add("selected");
-		guide.textContent = `${name} selected. Pick another postcard to swap.`;
+		renderDeck();
+
+		guide.textContent = `${name} selected. Pick a second card.`;
 	};
 }
+
 document.addEventListener("keydown", (e) => {
-	if (e.key === "Escape" && swapping) swapMode(false);
+	if (
+		document.querySelector("dialog[open]") ||
+		e.altKey ||
+		e.metaKey ||
+		e.ctrlKey
+	)
+		return;
+	if (e.key === "Escape") {
+		stopPlay();
+		if (swapping) swapMode(false);
+		else choose(-1);
+	}
+	if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+		if (swapping) return;
+		e.preventDefault();
+		button(e.key === "ArrowLeft" ? "prev" : "next").click();
+	}
 });
-for (const modal of [scene, summary, log]) {
+for (const modal of document.querySelectorAll("dialog")) {
 	modal.querySelectorAll("[data-close]").forEach((b) => {
 		b.addEventListener("click", () => modal.close());
 	});
@@ -285,13 +358,19 @@ for (const modal of [scene, summary, log]) {
 		if (e.target === modal) modal.close();
 	};
 }
+el("about").onclick = () => {
+	stopPlay();
+	dialog("making").showModal();
+};
 renderDeck();
-new ResizeObserver(draw).observe(sea);
 const comparison = /** @type {HTMLInputElement} */ (el("compare"));
 function compare() {
 	el("follow").style.clipPath =
 		`inset(0 ${100 - Number(comparison.value)}% 0 0)`;
-	comparison.setAttribute("aria-valuetext", `${comparison.value}% next moment`);
+	comparison.setAttribute(
+		"aria-valuetext",
+		`${comparison.value}% family scene`,
+	);
 }
 comparison.oninput = compare;
 compare();
@@ -344,7 +423,7 @@ function selectMonth(i) {
 	month = i;
 	editor.value = notes[i];
 	el("prompt").textContent =
-		`${months[i].textContent} · Who got to lead? What was I there for?`;
+		`${months[i].textContent} · What did I build? Who was I there for?`;
 	el("saved").textContent = !unsaved.has(i)
 		? editor.value
 			? "Saved in this browser."
@@ -359,6 +438,7 @@ months.forEach((b, i) => {
 });
 document.querySelectorAll("[data-log]").forEach((b) => {
 	b.addEventListener("click", () => {
+		stopPlay();
 		if (summary.open) summary.close();
 		selectMonth(month);
 		log.showModal();
@@ -366,17 +446,215 @@ document.querySelectorAll("[data-log]").forEach((b) => {
 });
 el("export").onclick = () => {
 	const data = [
-		"The Next Watch | 2027",
+		"Horizon 2027",
 		"My route",
 		order.map((id) => deck[id].name).join(" → "),
 		...notes.map((v, i) => `${months[i].textContent}\n${v}`),
 	].join("\n\n");
-	const url = URL.createObjectURL(
+	downloadFile(
 		new Blob([data], { type: "text/plain;charset=utf-8" }),
+		"watch-log-2027.txt",
 	);
+};
+// All downloads are generated in this browser. Journal text never enters the visual export.
+/** @param {Blob} data @param {string} filename */
+function downloadFile(data, filename) {
+	const url = URL.createObjectURL(data);
 	const a = document.createElement("a");
 	a.href = url;
-	a.download = "watch-log-2027.txt";
+	a.download = filename;
 	a.click();
-	setTimeout(() => URL.revokeObjectURL(url), 30000);
+	window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+const poster = /** @type {HTMLCanvasElement} */ (el("poster"));
+let generation = 0;
+/** @type {Blob | null} */
+let output = null;
+/** @param {boolean} tall */
+async function designPoster(tall) {
+	const version = ++generation;
+	output = null;
+	button("png").disabled = true;
+	poster.hidden = true;
+	el("result").textContent = "Preparing your layout…";
+	el("tall").setAttribute("aria-pressed", String(tall));
+	el("wide").setAttribute("aria-pressed", String(!tall));
+	try {
+		await Promise.all([
+			...deck.map((d) => d.frame.decode()),
+			document.fonts.load("800 96px Orbitron"),
+			document.fonts.load("700 40px Space"),
+		]);
+		if (version !== generation) return;
+		const context = poster.getContext("2d", { willReadFrequently: true });
+		if (!context) throw Error("Canvas unavailable");
+		const p = context;
+		poster.width = tall ? 1440 : 2560;
+		poster.height = tall ? 2560 : 1440;
+		const W = poster.width,
+			H = poster.height;
+		p.fillStyle = "#040a14";
+		p.fillRect(0, 0, W, H);
+		const main = deck[order[0]];
+		/** @param {typeof main} item @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} feature */
+		function pane(item, x, y, w, h, feature) {
+			const img = item.frame,
+				scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+			const dx =
+				(img.naturalWidth * scale - w) *
+				({ dc: 0.74, navy: 0.86, systems: 0.69, phd: 0.79, family: 0.99 }[
+					item.slug
+				] ?? 0.72);
+			const dy = (img.naturalHeight * scale - h) * 0.22;
+			p.save();
+			p.beginPath();
+			p.roundRect(x, y, w, h, feature ? 0 : 24);
+			p.clip();
+			p.drawImage(
+				img,
+				x - dx,
+				y - dy,
+				img.naturalWidth * scale,
+				img.naturalHeight * scale,
+			);
+			const grad = p.createLinearGradient(0, y, 0, y + h);
+			grad.addColorStop(0, "#050d1911");
+			grad.addColorStop(0.48, "#050d1900");
+			grad.addColorStop(1, feature ? "#040a14" : "#020815f9");
+			p.fillStyle = grad;
+			p.fillRect(x, y, w, h);
+			p.restore();
+		}
+		const margin = tall ? 70 : 115;
+		const mainH = tall ? 1140 : 1000;
+		pane(main, 0, 0, W, mainH, true);
+		if (!tall) {
+			const dark = p.createLinearGradient(0, 0, W * 0.64, 0);
+			dark.addColorStop(0, "#040a14f5");
+			dark.addColorStop(0.57, "#040a14ac");
+			dark.addColorStop(1, "#040a1400");
+			p.fillStyle = dark;
+			p.fillRect(0, 0, W, mainH);
+		}
+		const y = tall ? 998 : 207;
+		p.fillStyle = "#9aeeff";
+		p.font = "700 32px Space";
+		p.letterSpacing = "6px";
+		p.fillText("WESLEY BENOIT   /   MY GOALS", margin, y);
+		p.font = `800 ${tall ? 119 : 175}px Orbitron`;
+		p.letterSpacing = "-4px";
+		p.fillStyle = "#fff";
+		p.fillText("HORIZON", margin, y + (tall ? 155 : 218));
+		p.fillStyle = "#7eeeff";
+		p.fillText("2027", margin, y + (tall ? 292 : 405));
+		p.letterSpacing = "0px";
+		p.fillStyle = "#f2f8ff";
+		p.font = "700 48px Space";
+		p.fillText(`01   /   ${main.name}`, margin, y + (tall ? 390 : 530));
+		const gap = 24,
+			cols = tall ? 2 : 4,
+			width = (W - 2 * margin - (cols - 1) * gap) / cols;
+		const top = tall ? 1480 : 960,
+			height = tall ? 427 : 345;
+		order.slice(1).forEach((id, k) => {
+			const x = margin + (k % cols) * (width + gap),
+				yy = top + Math.floor(k / cols) * (height + gap);
+			pane(deck[id], x, yy, width, height, false);
+			p.font = "700 34px Space";
+			p.fillStyle = "#fff";
+			p.fillText(`0${k + 2}   ${deck[id].name}`, x + 32, yy + height - 35);
+		});
+		p.fillStyle = "#aabfd5";
+		p.font = "500 29px Space";
+		p.fillText(
+			"My 2027 vision board     /     Washington, D.C. and beyond",
+			margin,
+			H - (tall ? 98 : 60),
+		);
+		poster.hidden = false;
+		el("result").textContent = "Preparing download…";
+		const blob = await new Promise((resolve) =>
+			poster.toBlob(resolve, "image/png"),
+		);
+		if (version !== generation) return;
+		if (!blob) throw Error("Could not encode image");
+		output = blob;
+		button("png").disabled = false;
+		el("result").textContent = "";
+	} catch {
+		if (version === generation)
+			el("result").textContent =
+				"The artwork could not load. Check your connection and select a size to retry.";
+	}
+}
+el("download").onclick = () => {
+	stopPlay();
+	board.showModal();
+	designPoster(window.innerWidth < 700);
 };
+board.onclose = () => {
+	generation++;
+	output = null;
+	poster.width = 0;
+	poster.height = 0;
+};
+el("wide").onclick = () => designPoster(false);
+el("tall").onclick = () => designPoster(true);
+el("png").onclick = () => {
+	const file = poster.width > poster.height ? "desktop" : "phone";
+	if (output) downloadFile(output, `Horizon-2027-${file}.png`);
+};
+// A subtle sky layer reacts to the pointer. It runs only while the points settle.
+const sky = /** @type {HTMLCanvasElement} */ (el("stars"));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const stars = Array.from({ length: 110 }, (_, k) => ({
+	x: (k * 0.618034) % 1,
+	y: ((k * 73.159) % 113) / 175,
+	depth: ((k % 13) + 1) / 13,
+}));
+let tx = 0,
+	ty = 0,
+	ox = 0,
+	oy = 0,
+	frame = 0;
+function paint() {
+	frame = 0;
+	const ctx = sky.getContext("2d");
+	if (!ctx) return;
+	const dpr = Math.min(2, window.devicePixelRatio);
+	const w = sky.clientWidth,
+		h = sky.clientHeight;
+	if (sky.width !== Math.round(w * dpr) || sky.height !== Math.round(h * dpr)) {
+		sky.width = Math.round(w * dpr);
+		sky.height = Math.round(h * dpr);
+	}
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	ctx.clearRect(0, 0, w, h);
+	if (active !== -1 || reduced.matches) return;
+	ox += (tx - ox) * 0.12;
+	oy += (ty - oy) * 0.12;
+	for (const s of stars) {
+		ctx.fillStyle = `rgba(186,229,255,${0.23 + s.depth * 0.68})`;
+		ctx.beginPath();
+		ctx.arc(
+			s.x * w + ox * s.depth,
+			s.y * h + oy * s.depth,
+			0.25 + s.depth * 0.88,
+			0,
+			Math.PI * 2,
+		);
+		ctx.fill();
+	}
+	if (Math.abs(tx - ox) + Math.abs(ty - oy) > 0.08) scheduleSky();
+}
+function scheduleSky() {
+	if (!frame) frame = requestAnimationFrame(paint);
+}
+stage.addEventListener("pointermove", (e) => {
+	if (e.pointerType !== "mouse" || reduced.matches || active !== -1) return;
+	tx = (e.clientX / window.innerWidth - 0.5) * 24;
+	ty = (e.clientY / window.innerHeight - 0.5) * 20;
+	scheduleSky();
+});
+new ResizeObserver(scheduleSky).observe(sky);
+reduced.addEventListener("change", scheduleSky);

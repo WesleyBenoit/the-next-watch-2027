@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 export function validate(markup) {
+	assert(markup.includes("art/Horizon-2027.jpg"), "Missing sharing image");
+	assert(
+		!markup.includes(".codex-attachments") && !markup.includes("file:///"),
+		"Private file reference",
+	);
 	const expected = [
 		"https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk",
 		"https://VanguardAISystems.ai",
@@ -13,8 +18,15 @@ export function validate(markup) {
 		);
 	}
 	assert(markup.includes(">Powered by Vanguard AI Systems "));
-	assert.equal((markup.match(/class="card"/g) || []).length, 4);
-	for (const asset of ["wake.webp", "map.webp", "scenes.webp"])
+	assert.equal((markup.match(/class="card"/g) || []).length, 5);
+	for (const asset of [
+		"dc.webp",
+		"map.webp",
+		"navy.webp",
+		"systems.webp",
+		"phd.webp",
+		"family.webp",
+	])
 		assert(markup.includes(`art/${asset}`));
 	const ids = Array.from(markup.matchAll(/ id="([^"]+)"/g), (m) => m[1]);
 	assert.equal(ids.length, new Set(ids).size);

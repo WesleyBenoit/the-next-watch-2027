@@ -3,126 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffe9c3">
+<meta name="theme-color" content="#040b15">
 <meta name="robots" content="noindex">
-<meta name="description" content="Wesley Benoit’s illustrated 2027 vision board. Rearrange four postcards and see what happens when someone else takes the watch.">
-<meta property="og:title" content="The Next Watch · Wesley Benoit’s 2027 Vision Board">
-<meta property="og:image" content="https://wesleybenoit.github.io/the-next-watch-2027/art/wake.webp">
-<title>The Next Watch · Wesley Benoit’s 2027 vision board</title>
+<title>Horizon 2027 · Wesley Benoit’s vision board</title>
+<meta name="description" content="Explore five futures I want to bring together in 2027. From AI engineering in Washington to traveling with my family.">
+<meta property="og:title" content="Horizon 2027 · Wesley Benoit’s interactive vision board">
+<meta property="og:image" content="https://wesleybenoit.github.io/the-next-watch-2027/art/Horizon-2027.jpg">
 <link rel="icon" href="compass.svg">
-<link rel="stylesheet" href="style.css">
 <link rel="preload" as="font" href="fonts/display.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 <script src="app.js" type="module"></script>
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main>
-<section id="top" aria-labelledby="title">
-<img class="wake" width="1672" height="941" fetchpriority="high" src="art/wake.webp" alt="A Navy ship’s wake turns into the Missouri River at Omaha. A red course leads to an empty chair at dinner.">
+<a class="skip" href="#board">Skip to the five visions</a>
+<main id="top">
 <header>
-<a class="brand" href="#top"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true" class="compass"><circle cx="24" cy="24" r="16.5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11 24 18 37 11 30 24 37 37 24 30 11 37 18 24Z" fill="currentColor"/><path d="M24 0 29 19 48 24 29 29 24 48 19 29 0 24 19 19Z" fill="var(--rust)" stroke="var(--paper)"/><circle cx="24" cy="24" r="3" fill="var(--paper)"/></svg>Wesley Benoit</a>
-<nav aria-label="Main"><a href="#board">Vision board</a><a href="#making">Behind the art</a><button class="journal ink-outline" type="button" data-log><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Watch log</button></nav>
+<button id="home" aria-label="Wesley Benoit, return to overview"><img width="45" height="45" src="compass.svg" alt="">Wesley Benoit</button>
+<nav aria-label="Vision board">
+<button id="overview" aria-pressed="true"><svg class="ic grid" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Board</button>
+<button id="summary"><svg class="ic mail" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><span>Future letter</span></button>
+<button data-log><svg class="ic book" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span>Watch log</span></button>
+</nav>
+<button id="download" class="outline" aria-label="Save board"><svg class="ic save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg><span>Save board</span></button>
 </header>
-<div class="intro">
-<p class="kicker"><span></span>My 2027 vision board</p>
-<h1 id="title">The Next<br><em>Watch</em></h1>
-<p class="lede">That empty chair is mine. I want to help others take the lead and get home while the bread is still warm.</p>
-<a class="primary" href="#board">Explore the board <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+<section class="stage" id="stage" aria-label="My 2027 vision" aria-description="An imagined view across Washington toward the Capitol under a luminous curve of Earth." data-scene="home">
+<div class="cinema" aria-hidden="true">
+<img width="1860" height="846" class="frame visible" id="frame-dc" src="art/dc.webp" alt="" fetchpriority="high">
+<img width="1860" height="846" class="frame" id="frame-systems" src="art/systems.webp" alt="" fetchpriority="low">
+<img width="1860" height="846" class="frame" id="frame-navy" src="art/navy.webp" alt="" fetchpriority="low">
+<img width="1860" height="846" class="frame" id="frame-phd" src="art/phd.webp" alt="" fetchpriority="low">
+<img width="1860" height="846" class="frame" id="frame-family" src="art/family.webp" alt="" fetchpriority="low">
+<canvas id="stars"></canvas>
+</div>
+<div class="hero">
+<div class="copy" aria-live="polite" aria-atomic="true">
+<p class="eyebrow"><svg class="ic star" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 1 2.1 8.9L23 12l-8.9 2.1L12 23l-2.1-8.9L1 12l8.9-2.1Z"/></svg><span id="location">My 2027 vision board</span></p>
+<h1><span id="line1">Horizon</span> <em id="line2">2027</em></h1>
+<p id="story">I want to build AI in Washington, lead at sea and be in the pictures my kids keep.</p>
+</div>
+<div class="actions">
+<button id="explore" class="primary"><span>Explore my vision</span><svg class="ic arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<button id="play"><span class="play-icon"><svg class="ic play" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="ic pause" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span><span id="playText">Play journey</span></button>
+</div>
+</div>
+<div class="controller">
+<button id="prev" class="icon" aria-label="Previous vision"><svg class="ic back" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<div class="meter"><span id="current">00</span><div><span id="elapsed"></span></div>05</div>
+<button id="next" class="icon" aria-label="Next vision"><svg class="ic arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </div>
 </section>
 <section id="board" aria-labelledby="board-title">
-<div class="bound">
 <div class="bar">
-<div><p class="kicker"><span></span>Four moments in 2027</p>
-<h2 id="board-title">Pass the watch.</h2></div>
-<div class="tools"><button id="swap" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg> Swap cards</button><button id="reset"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg> Reset</button></div>
+<h2 id="board-title">Five visions</h2>
+<div class="rule"></div>
+<span id="guide" role="status">Drag to reorder</span>
+<button id="swap" aria-pressed="false"><svg class="ic swap" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg><span>Arrange</span></button>
+<button id="reset" class="icon" aria-label="Restore original order" title="Restore original order"><svg class="ic reset" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
 </div>
-<p id="guide" aria-live="polite">Drag a priority to the front. Open all four cards to write a postcard from December 2027.</p>
-<div class="sea" id="sea">
-<svg aria-hidden="true" class="course" width="100%" height="100%"><path id="underway"/><path id="sailed"/></svg>
-<article class="piece" data-id="0">
-<button class="card" aria-haspopup="dialog" aria-labelledby="caption-0">
-<span class="photo p0" role="img" aria-label="Two Sailors study a chart together."></span>
-<span class="tape"></span><span class="cardline" id="caption-0"><span class="number">01</span><span>Pass the pencil</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-</button>
+<div id="sea">
+<article class="piece" data-id="dc">
+<button class="card" aria-pressed="false">
+<img class="thumb" alt="" width="1860" height="846" src="art/dc.webp">
+<span class="number">01</span><svg class="ic grip" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v.2M15 6v.2M9 12v.2M15 12v.2M9 18v.2M15 18v.2"/></svg>
+<span class="label">AI Engineering</span></button>
 <template>
-<div class="original" data-alt="A younger Sailor plots the course while the officer steps back.">I’ve been both the enlisted Sailor and the officer at the table. This year I want to sit in the back of a briefing I used to lead.</div><div class="act">Hand over the pencil</div><div class="result">A hard question comes up. I reach for the pencil out of habit. Then I stop. The Sailor I mentored is already drawing out the answer.</div><div class="goal">Rehearse one briefing together. Let them lead it and take the questions.</div><div class="promise">Keep making room for the next voice. Then come home.</div><div class="letter">The Sailor you coached took the hard question. You left the pencil on the table.</div><div class="place">At sea</div>
-</template></article>
-<article class="piece" data-id="1">
-<button class="card" aria-haspopup="dialog" aria-labelledby="caption-1">
-<span class="photo p1" role="img" aria-label="A paint shop owner turns the sign at closing time."></span>
-<span class="tape"></span><span class="cardline" id="caption-1"><span class="number">02</span><span>An hour back</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-</button>
+<span class="station">Washington, D.C.</span><span class="first">AI</span><span class="second">Engineer</span>
+<span class="lead">I want to become an AI engineer in Washington, D.C., building tools alongside the people who will use them.</span><span class="prose">I picture walking back across the National Mall after a demo. The person who spends every Friday untangling a stack of forms has just asked me, “Can my team try it on Monday?” That’s the job I want.</span><span class="step">Bring a working prototype to an engineer in D.C. Ask them to show me where it fails.</span>
+<span class="letter">You brought a prototype to Washington and stayed to watch someone use it.</span><span class="promise">Keep sitting beside the person on the other side of the screen.</span>
+<span class="desc">Wesley looks across Washington toward the Capitol under a luminous curve of Earth.</span>
+</template>
+</article>
+<article class="piece" data-id="systems">
+<button class="card" aria-pressed="false">
+<img class="thumb" alt="" width="1860" height="846" src="art/systems.webp">
+<span class="number">02</span><svg class="ic grip" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v.2M15 6v.2M9 12v.2M15 12v.2M9 18v.2M15 18v.2"/></svg>
+<span class="label">Department of War</span></button>
 <template>
-<div class="original" data-alt="The owner unlocks her bicycle in the afternoon sun.">At Vanguard AI Systems, I want to give an Omaha paint shop owner a Friday hour back. Every quote request still needs an answer. She should have the last word.</div><div class="act">Let AI draft the replies</div><div class="result">She checks each draft and sends it herself. The last quote goes out, and she reaches for her bike lock instead of reopening her inbox.</div><div class="goal">Time a week before and after. Count her review time and check for missed requests.</div><div class="promise">Remember what an hour is worth to the person who gets it back.</div><div class="letter">In Omaha, a shop owner traded an hour of Friday paperwork for a bike ride.</div><div class="place">Omaha</div>
-</template></article>
-<article class="piece" data-id="2">
-<button class="card" aria-haspopup="dialog" aria-labelledby="caption-2">
-<span class="photo p2" role="img" aria-label="A beginner and mentor look at a laptop."></span>
-<span class="tape"></span><span class="cardline" id="caption-2"><span class="number">03</span><span>Trade places</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-</button>
+<span class="station">Department of War</span><span class="first">One</span><span class="second">Platform</span>
+<span class="lead">I want to build software for the whole Department of War, starting with a problem two teams share.</span><span class="prose">I picture a Sailor finding a training record in seconds, then a civilian colleague finding the same answer without asking for a new account. I want to build the common pieces once and let each team shape the rest.</span><span class="step">Map a repeated task with two teams. Test one accessible workflow with sample data and measure the time each person saves.</span>
+<span class="letter">You followed a repeated task across teams and built something they could share.</span><span class="promise">Build for the person with the least time to spare.</span>
+<span class="desc">A conceptual glass pentagon separates into glowing layers, a metaphor for shared software.</span>
+</template>
+</article>
+<article class="piece" data-id="navy">
+<button class="card" aria-pressed="false">
+<img class="thumb" alt="" width="1860" height="846" src="art/navy.webp">
+<span class="number">03</span><svg class="ic grip" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v.2M15 6v.2M9 12v.2M15 12v.2M9 18v.2M15 18v.2"/></svg>
+<span class="label">Navy Leadership</span></button>
 <template>
-<div class="original" data-alt="The former beginner explains the system to a room of learners.">My student builds an AI helper using the shop’s color chart. I ask if I can pick up paint on Sunday. I’ve deliberately left out the store hours.</div><div class="act">Give her the marker</div><div class="result">She shows the class why the tool should flag the missing hours. She adds the schedule, asks again and invites a classmate to check the answer.</div><div class="goal">Have a beginner teach someone else how to catch a confident guess.</div><div class="promise">You’ll know the lesson stuck when someone else is teaching it.</div><div class="letter">The student who asked how to catch an AI mistake taught the next class.</div><div class="place">The workshop</div>
-</template></article>
-<article class="piece" data-id="3">
-<button class="card" aria-haspopup="dialog" aria-labelledby="caption-3">
-<span class="photo p3" role="img" aria-label="An empty chair with a navy jacket beside the dinner table."></span>
-<span class="tape"></span><span class="cardline" id="caption-3"><span class="number">04</span><span>Fill the chair</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-</button>
+<span class="station">United States Navy</span><span class="first">Information</span><span class="second">Warfare</span>
+<span class="lead">I want to serve as a Navy Information Warfare Officer and help the next Sailor find the confidence to lead.</span><span class="prose">I know what it feels like to be the enlisted Sailor in the room. The moment I want most as an officer is the one when I can sit back, listen and hear a Sailor I mentored give the briefing.</span><span class="step">Meet with an Information Warfare mentor. Rehearse a briefing with a junior Sailor and let them take the questions.</span>
+<span class="letter">A Sailor you coached stood up to brief the room. You got to listen.</span><span class="promise">Leave room for the next voice on the watch.</span>
+<span class="desc">An imagined portrait of Wesley in a Navy officer’s uniform, looking out to sea at sunrise.</span>
+</template>
+</article>
+<article class="piece" data-id="phd">
+<button class="card" aria-pressed="false">
+<img class="thumb" alt="" width="1860" height="846" src="art/phd.webp">
+<span class="number">04</span><svg class="ic grip" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v.2M15 6v.2M9 12v.2M15 12v.2M9 18v.2M15 18v.2"/></svg>
+<span class="label">Doctorate in AI</span></button>
 <template>
-<div class="original" data-alt="Now, from my own seat, I can pass the bowl across the table.">That empty chair on the map is mine. I can spend a day building tools that save people time. What do I do with the hour I get back?</div><div class="act">Take my seat</div><div class="result">Someone at the far end of the table starts a story. My phone is in another room. I’m there for the first sentence, reaching for the bowl.</div><div class="goal">Protect one dinner a week for four weeks. Close the laptop before the first bite.</div><div class="promise">Keep that seat at the table. The first sentence only happens once.</div><div class="letter">When the story started at dinner, you were there for the first sentence.</div><div class="place">Home</div>
-</template></article>
+<span class="station">Doctoral research</span><span class="first">Doctorate</span><span class="second">in AI</span>
+<span class="lead">I want to finish my doctorate in artificial intelligence and defend work another engineer can reproduce.</span><span class="prose">I picture the moment after the final question, before anyone has called me Doctor. I want to know how to tell when an AI system should admit it needs help. I want someone else to be able to repeat my experiment and challenge the result.</span><span class="step">Set a weekly research block. Give a peer the method and ask them to reproduce one result without my help.</span>
+<span class="letter">You defended your research, and another engineer could repeat the work.</span><span class="promise">Stay curious enough to let someone prove you wrong.</span>
+<span class="desc">Wesley imagines graduation in blue and black doctoral regalia under an installation of luminous filaments.</span>
+</template>
+</article>
+<article class="piece" data-id="family">
+<button class="card" aria-pressed="false">
+<img class="thumb" alt="" width="1860" height="846" src="art/family.webp">
+<span class="number">05</span><svg class="ic grip" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v.2M15 6v.2M9 12v.2M15 12v.2M9 18v.2M15 18v.2"/></svg>
+<span class="label">Family Travel</span></button>
+<template>
+<span class="station">Santorini, Greece</span><span class="first">All four</span><span class="second">of us</span>
+<span class="lead">I want to see the world with my family and be in the pictures my children keep.</span><span class="prose">I picture us walking through Santorini. We’ve stopped for the third time in half a block because the kids have spotted something. The best part is that I have nowhere else I need to be.</span><span class="step">Choose the destination together, block the dates before work fills them and leave one day completely unplanned.</span>
+<span class="letter">All four of you made it into the picture. Nobody was checking the time.</span><span class="promise">When the kids ask for one more stop, say yes.</span>
+<span class="desc">An illustrated portrait of the Benoit family of four at sunset in Santorini, with a plane over the water.</span>
+</template>
+</article>
 </div>
-<div class="legend"><p id="count" role="status">0 of 4 stories revealed</p><button class="link" id="summary">Follow my route <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
-<noscript><p>Open the <a href="https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk">illustrated PDF</a> to read the four stories and use the log without JavaScript.</p></noscript>
-</div></section>
-<section id="making" class="bound" aria-labelledby="make-title">
-<div class="process">
-<p class="kicker"><span></span>Behind the art</p>
-<h2 id="make-title">One moment later.</h2>
-<p>I used OpenAI to turn four goals into a single map. The empty chair left a question open. Had I made it home, or was that seat still waiting for me?</p>
-<p>I gave the map back to OpenAI as a visual reference. Here’s the line that changed the story.</p>
-<blockquote>“These pictures illustrate the next moment AFTER each scene in the reference poster.”</blockquote>
-<p>Now the Sailor has the pencil. The student leads the class. And you’re seeing dinner from my seat. I used Codex to make those moments movable. The first card you choose also writes the last line of the postcard.</p>
-</div>
-<figure>
-<div class="compare"><img id="sheet" width="1536" height="1024" src="art/map.webp" loading="lazy" alt="Original map of my four goals, from a Sailor learning to lead to an empty chair at dinner."><img id="follow" width="1536" height="1024" loading="lazy" src="art/scenes.webp" alt="The four follow-up illustrations. The Sailor plots the course, the owner unlocks her bike, the student teaches and someone passes a bowl at dinner."></div>
-<figcaption><label for="compare">First map</label><input aria-label="Compare the map and its four follow-up scenes" type="range" min="0" max="100" value="50" id="compare"><label for="compare">Next moment</label></figcaption>
-</figure>
-</section>
-<section class="closing">
-<div class="bound">
-<p class="kicker"><span></span>The watch log</p>
-<h2>What will I do with my hour?</h2>
-<p>Each month, I’m keeping one note about who got to lead and what I was there for. You can keep a log of your own.</p>
-<div class="pair"><button class="journal ink-outline" type="button" data-log><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Watch log</button><a class="pdf" href="https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Printable board and journal, PDF opens in a new tab">Printable board <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
-</div>
+<noscript>Enable JavaScript to rearrange the five scenes, play the journey and save your own layout.</noscript>
 </section>
 </main>
-<footer><div class="bound"><span>Wesley Benoit · 2027</span><a href="https://VanguardAISystems.ai" target="_blank" rel="noopener noreferrer" aria-label="Powered by Vanguard AI Systems, opens in a new tab">Powered by Vanguard AI Systems <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></footer>
-<dialog id="scene" aria-labelledby="story-title">
-<button class="x" data-close aria-label="Close story"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<div class="postcard">
-<div id="illustration" class="photo" role="img" aria-label="Story illustration"></div>
+<footer>
+<button id="about"><svg class="ic info" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 7.8v.4"/></svg> Behind the board</button>
+<span>Wesley Benoit &nbsp; / &nbsp; 2027</span>
+<a href="https://VanguardAISystems.ai" target="_blank" rel="noopener noreferrer" aria-label="Powered by Vanguard AI Systems, opens in a new tab">Powered by Vanguard AI Systems <svg class="ic exit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</footer>
+<dialog id="scene" aria-labelledby="story-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
+<img class="feature" id="photo" width="1860" height="846" alt="">
 <div class="inside">
-<p class="kicker" id="location"></p><h2 id="story-title"></h2>
-<div aria-live="polite"><p class="prose" id="story"></p><p id="commitment"></p></div>
-<button class="primary" id="act"></button>
-<div class="story-row"><button id="back" class="link">See the first moment</button><button class="link" data-close>Back to board</button></div>
-</div></div></dialog>
-<dialog id="journey" aria-labelledby="end-title">
-<button class="x" data-close aria-label="Close route"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<p class="eyebrow" id="where"></p><h2 id="story-title"></h2>
+<p id="aspiration"></p><p id="detail"></p>
+<div class="goal"><h3>My first step</h3><p id="commitment"></p></div>
+<div class="pair"><button class="primary" id="act"><span></span><svg class="ic arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button data-close>Back to board</button></div>
+</div></dialog>
+<dialog id="journey" aria-labelledby="end-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
 <div class="inside">
-<p class="kicker">A postcard from December 2027</p>
-<div id="route"></div>
-<h2 id="end-title">Dear Wesley,</h2>
-<p class="prose" id="final-note"></p>
-<p class="prose" id="signoff"><span id="promise"></span><br>— Wesley</p>
-<div class="pair"><button class="primary" id="print">Print or save PDF</button><button class="link" data-close>Rearrange cards</button><button class="link" data-log>Watch log</button></div>
+<p class="eyebrow">Imagining December 2027</p>
+<div id="route" class="strip"></div><h2 id="end-title">Dear Wesley,</h2>
+<p id="final-note"></p>
+<p class="signature"><span id="promise"></span><br>— Wesley</p>
+<div class="pair"><button class="primary" id="print"><svg class="ic print" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M5 17H2V8h20v9h-3M6 14h12v7H6zM17 11h1"/></svg> Print or save PDF</button><button data-log>Watch log</button><button id="reorder">Rearrange</button></div>
+</div></dialog>
+<dialog id="storyboard" aria-labelledby="art-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
+<div class="inside">
+<p class="eyebrow">Horizon 2027</p><h2 id="art-title">Save your board</h2>
+<p class="hint">Your first card becomes the cover. Drag a different vision to the front to change it. Notes stay out of the picture.</p>
+<div class="formats"><button aria-pressed="true" id="wide">Desktop · 16∶9</button><button aria-pressed="false" id="tall">Phone · 9∶16</button></div>
+<canvas id="poster" role="img" aria-label="Wallpaper preview with the first goal featured and the other four below"></canvas>
+<p role="status" id="result"></p>
+<div class="pair"><button class="primary" id="png"><svg class="ic save" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Download PNG</button><button data-close>Back to board</button></div>
+</div></dialog>
+<dialog id="making" aria-labelledby="make-title"><button class="icon x" data-close aria-label="Close dialog"><svg class="ic close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5"/></svg></button>
+<div class="inside">
+<p class="eyebrow">Behind the board</p><h2 id="make-title">The picture I kept</h2>
+<p>My first board ended with an empty chair at dinner. I wanted to show what being there actually looks like. So I gave OpenAI a family photo and imagined the four of us in Santorini. My daughter still has her purple glasses.</p>
+<div class="compare"><img src="art/map.webp" width="1536" height="1024" loading="lazy" alt="The first illustrated board ends with an empty chair."><img src="art/family.webp" id="follow" width="1860" height="846" alt="The new illustration shows all four of us traveling together."></div>
+<div class="slider">First idea<input type="range" min="0" max="100" value="54" id="compare" aria-label="Compare the original board and the new family scene">New vision</div>
+<p>I used Codex to turn five illustrations into a movable board. The order changes the route, the letter and the wallpaper. The first card gets the last word.</p>
+<p class="hint">These are my aspirations and imagined scenes. This is a personal project, independent of any government agency.</p>
+<a class="external" href="https://drive.google.com/file/d/1dFoZ8zQiHN_ab35F-t7wwmUQD7wQUcrl/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" aria-label="Original concept PDF opens in a new tab">Original concept PDF <svg class="ic exit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div></dialog>
 <dialog id="log" aria-labelledby="log-title">
-<button class="x" data-close aria-label="Close watch log"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<div class="inside"><p class="kicker">2027 · Personal journal</p><h2 id="log-title">Watch log</h2>
+<button class="icon x" data-close aria-label="Close watch log"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<div class="inside"><p class="eyebrow">2027 · Personal journal</p><h2 id="log-title">Watch log</h2>
 <p class="hint">Notes stay in this browser profile. Anyone using it can read them. Leave out sensitive details and export a copy to keep.</p>
 <div class="months" role="group" aria-label="Choose a month"><button data-month="0" aria-pressed="false">Jan</button><button data-month="1" aria-pressed="false">Feb</button><button data-month="2" aria-pressed="false">Mar</button><button data-month="3" aria-pressed="false">Apr</button><button data-month="4" aria-pressed="false">May</button><button data-month="5" aria-pressed="false">Jun</button><button data-month="6" aria-pressed="false">Jul</button><button data-month="7" aria-pressed="false">Aug</button><button data-month="8" aria-pressed="false">Sep</button><button data-month="9" aria-pressed="false">Oct</button><button data-month="10" aria-pressed="false">Nov</button><button data-month="11" aria-pressed="false">Dec</button></div>
 <label for="note" id="prompt"></label>

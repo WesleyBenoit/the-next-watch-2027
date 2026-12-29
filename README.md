@@ -1,27 +1,25 @@
-# The Next Watch
+# Horizon 2027
 
-[Open the illustrated 2027 vision board](https://wesleybenoit.github.io/the-next-watch-2027/)
+[Explore Wesley Benoit’s vision board](https://wesleybenoit.github.io/the-next-watch-2027/) · [Cover image](https://wesleybenoit.github.io/the-next-watch-2027/art/Horizon-2027.jpg)
 
-I want to help others take the lead and get home while the bread is still warm. These are four scenes I’m imagining for 2027, from a ship’s bridge to my seat at dinner.
+I want to build AI in Washington, lead at sea and be in the pictures my kids keep. These are my personal aspirations for 2027. I imagine building shared software for the Department of War, serving as a Navy Information Warfare Officer, completing a doctorate in AI and traveling with my family. This project is independent of any government agency.
 
-## How to read it
+## Explore five futures
 
-Drag one card onto another or choose **Swap cards** and select two by touch or keyboard. Follow the route or open any scene. Each choice replaces the illustration with the next moment and reveals a practical commitment. Finish all four to print a postcard from the end of the year. Rearranging them rewrites the order of the pictures and the story. The first card determines the closing promise.
+Select any card or use the arrow controls to explore. **Explore my vision** opens the stories and a first step for each. **Play journey** starts a guided tour. It can be paused and stops when the page is hidden. The letter at the end imagines December 2027.
 
-OpenAI image generation helped turn the original illustrated map into paired scenes. The comparison slider shows the reference and its follow-up. I used Codex to make the stories interactive. The postcard uses prepared lines so all 24 orders work in the browser without a live AI service.
+Drag one card over another or choose **Arrange** and select two by tap or keyboard. The order determines the story, letter and layout. The first card gets the closing promise and the wallpaper cover. **Save board** renders a 2560 × 1440 desktop or 1440 × 2560 phone PNG. The board resets on a fresh visit.
+
+I used OpenAI image generation to turn my goals and a family reference into five cinematic illustrations. Codex helped build and test the interactive board and the wallpaper renderer. **Behind the board** shows how the focus changed from an empty chair in my first draft to a portrait with all four of us. The original PDF is an optional archive. All 120 arrangements use prepared text. No live model or account is needed.
 
 ## Privacy and access
 
-The log starts blank and stores up to 800 characters per month in browser local storage. It is shared with anyone using that browser profile and potentially with other pages on the same origin. Avoid sensitive information. Use **Export log** to keep a text copy. Failed storage shows a warning. Reset only resets the board. A printed postcard excludes the journal.
+The watch log stores up to 800 characters per month in browser local storage. Other people using the same profile and other pages on the same origin may have access. Avoid sensitive information. Export a text copy before clearing browser data. Blocked storage shows a warning. Reset changes only the order. Wallpapers and letters exclude the journal.
 
-The website has no login, analytics script, uploads, contact form, transaction or backend. GitHub Pages serves it. The optional printable board opens a view-only Google Drive PDF. The footer opens Vanguard AI Systems. All other assets, including Archivo Black and DM Sans with their OFL licenses, are served locally. JavaScript is needed for interaction. The linked PDF also works independently.
+GitHub Pages serves the site. Google Drive hosts the original concept PDF and the footer links to Vanguard AI Systems. There is no login, tracker, upload, contact form, transaction provider or backend. JavaScript powers all interaction. The board serves Orbitron, Space Grotesk and DM Sans locally with their OFL licenses.
 
-## Build and verification
+## Check and release
 
-With Node.js 24, run `npm ci --ignore-scripts` and `npx playwright install --with-deps chromium webkit`. Then run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`. Use `npm run serve` to preview the result at http://127.0.0.1:43727/.
+Use Node 24. In a clean checkout run `npm ci --ignore-scripts` and `npx playwright install --with-deps chromium webkit`. Then run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`. Use `npm run serve` to preview http://127.0.0.1:43727/. The build checks required links and assets, rejects unexpected files in dist and enforces a 2 MB limit. Browser checks cover keyboard, touch, all letter orders, timing, image downloads, focus, missing assets and blocked storage.
 
-The build checks the links and structure and caps all static assets at 2 MB. Tests exercise the production files, including rearrangement, keyboard navigation, the comparison, print styles, the journal and its export, blocked storage, missing images, narrow screens and automated accessibility checks.
-
-## Publishing
-
-Push and pull request checks run without deployment rights. A manual workflow run on main repeats verification, stages only the tested dist directory and deploys through GitHub Pages. Check signed-out access after release. To recover, restore a previously verified revision through a reviewed revert and repeat the checks. On first launch the standalone PDF is the fallback.
+Push and pull request checks run with read-only permissions. A manual workflow dispatch on main repeats verification and deploys the artifact only after success. Confirm signed-out access and file integrity after release. To recover, restore the last verified revision through a reviewed revert and repeat verification and deployment.
